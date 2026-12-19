@@ -61,6 +61,22 @@
 
         <!-- NEBOKRAI: removed activity-aliases importing modpacks (zip/mrpack) and controls (json) from other apps -->
 
+        <!-- NEBOKRAI: receives org.nebokrai.launcher:/oauth from the browser (Google sign-in, RFC 8252) -->
+        <activity
+            android:name="org.nebokrai.launcher.auth.OAuthRedirectActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:theme="@style/AppTheme.NebokraiRedirect">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="org.nebokrai.launcher" android:path="/oauth" />
+            </intent-filter>
+        </activity>
+
         <activity
             android:name=".ui.activities.MainActivity"
             android:launchMode="singleTop"

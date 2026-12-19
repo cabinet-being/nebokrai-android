@@ -449,6 +449,7 @@ dependencies {
     implementation(libs.androidx.media3.ui)
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.webkit)
+    implementation(libs.androidx.browser) // NEBOKRAI:
     implementation(libs.documentfile)
     implementation(libs.coil.compose)
     implementation(libs.coil.gif)
