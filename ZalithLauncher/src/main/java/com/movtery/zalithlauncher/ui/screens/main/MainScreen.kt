@@ -125,6 +125,9 @@ import com.movtery.zalithlauncher.viewmodel.ModpackImportViewModel
 import com.movtery.zalithlauncher.viewmodel.ScreenBackStackViewModel
 import com.movtery.zalithlauncher.viewmodel.sendKeepScreen
 import com.movtery.zalithlauncher.viewmodel.sendToast
+import org.nebokrai.launcher.ui.NebokraiRoot // NEBOKRAI:
+import org.nebokrai.launcher.ui.NebokraiSettingsScreen // NEBOKRAI:
+import org.nebokrai.launcher.ui.NebokraiTheme // NEBOKRAI:
 
 @Composable
 fun MainScreen(
@@ -174,6 +177,8 @@ fun MainScreen(
             modifier = Modifier
                 .fillMaxSize()
         ) {
+            // NEBOKRAI: our home/login/settings screens draw their own header
+            if (!(inLauncherScreen || mainScreenKey is NormalNavKey.NebokraiSettings))
             TopBar(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -408,41 +413,7 @@ private fun <E: TitledNavKey> TopBar(
                     }
                 }
 
-                IconButton(
-                    onClick = openFileManager
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_folder_filled),
-                        contentDescription = null
-                    )
-                }
-
-                TopBarRailItem(
-                    selected = inMultiplayerScreen,
-                    painter = painterResource(R.drawable.ic_group_filled),
-                    text = stringResource(R.string.terracotta),
-                    onClick = {
-                        if (!inMultiplayerScreen) toMultiplayerScreen()
-                    },
-                )
-
-                TopBarRailItem(
-                    selected = inDownloadScreen,
-                    painter = painterResource(R.drawable.ic_download_2_filled),
-                    text = stringResource(R.string.generic_download),
-                    onClick = {
-                        if (!inDownloadScreen) toDownloadScreen()
-                    },
-                )
-
-                TopBarRailItem(
-                    selected = inSettingsScreen,
-                    painter = painterResource(R.drawable.ic_settings_filled),
-                    text = stringResource(R.string.generic_setting),
-                    onClick = {
-                        if (!inSettingsScreen) toSettingsScreen()
-                    },
-                )
+                // NEBOKRAI: file manager, multiplayer, download and settings buttons removed
             }
         }
     }
@@ -527,33 +498,26 @@ private fun NavigationUI(
             transitionSpec = rememberTransitionSpec(),
             popTransitionSpec = rememberTransitionSpec(),
             entryProvider = entryProvider {
+                // NEBOKRAI: our login/home replaces the upstream launcher home
                 entry<NormalNavKey.LauncherMain> {
-                    LauncherScreen(
-                        backStackViewModel = screenBackStackModel,
-                        navigateToVersions = navigateToVersions,
-                        onLaunchGame = { version ->
-                            eventViewModel.sendEvent(
-                                EventViewModel.Event.Launch.Game(version)
-                            )
-                        },
-                        onQuickPlayServer = { version, address ->
-                            val target = (version ?: VersionsManager.currentVersion.value)?.takeIf { it.isValid() }
-                            if (target != null) {
-                                eventViewModel.sendEvent(
-                                    EventViewModel.Event.Launch.PlayServer(target, address)
-                                )
-                            } else {
-                                eventViewModel.sendToast(androidText(R.string.game_launch_no_version))
-                                screenBackStackModel.mainScreen.navigateTo(NormalNavKey.VersionsManager)
-                            }
-                        },
-                        onOpenLink = {
-                            eventViewModel.sendEvent(EventViewModel.Event.OpenLink(it))
-                        },
-                        startGuideOnce = { keys ->
-                            eventViewModel.sendStartGuideOnce(keys)
-                        }
+                    NebokraiRoot(
+                        events = eventViewModel,
+                        onOpenSettings = { backStack.navigateTo(NormalNavKey.NebokraiSettings) },
+                        onOpenLink = { eventViewModel.sendEvent(EventViewModel.Event.OpenLink(it)) },
                     )
+                }
+                entry<NormalNavKey.NebokraiSettings> {
+                    NebokraiTheme {
+                        NebokraiSettingsScreen(
+                            onBack = { backStack.removeLastOrNull() },
+                            onOpenLicenses = {
+                                screenBackStackModel.mainScreen.removeAndNavigateTo(
+                                    removes = screenBackStackModel.clearBeforeNavKeys,
+                                    screenKey = screenBackStackModel.settingsScreen
+                                )
+                            },
+                        )
+                    }
                 }
                 entry<NestedNavKey.Settings> { key ->
                     SettingsScreen(

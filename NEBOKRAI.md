@@ -62,3 +62,16 @@ Then `VersionConfig`: isolation on, `renderer` = user choice (default MobileGlue
   layout editing stays available inside the game screen), Microsoft/offline accounts, upgrade check, sponsors, pets.
 - Languages: uk (default `values/` stays upstream English; add `values-uk`), en, ru for all our strings; uk for
   upstream strings the player sees in-game and on launch errors.
+
+## Stage 2 map (our code: `ZalithLauncher/src/main/java/org/nebokrai/launcher/`)
+- `Nebokrai.kt` constants (SITE/SERVER from BuildConfig, redirect URI, renderer default).
+- `auth/`: `NebokraiAuthApi` (Yggdrasil + Google endpoints), `GoogleLogin` (PKCE, Custom Tab, state check),
+  `OAuthRedirectActivity` + `OAuthBridge` (browser redirect -> waiting coroutine), `NebokraiSession` (our `Account`,
+  sign-in/out, "session expired" notice).
+- `pack/`: `PackPlan.kt` (pure planner, unit-tested), `PackSync.kt` (OkHttp, 4 parallel, blake3, `.part`, state file).
+- `game/GameSetup.kt`: install/reinstall `versions/Nebokrai` through upstream `GameInstaller`, apply `VersionConfig`.
+- `ui/`: `NebokraiViewModel` (login + play pipeline, activity-scoped), `LoginScreen`, `HomeScreen`,
+  `NebokraiSettingsScreen`, `NebokraiTheme` (palette/fonts from `branding/`).
+- Our strings: `res/values{,-uk,-ru}/nebokrai_strings.xml`; uk for upstream strings: `values-uk/nebokrai_upstream_uk.xml`.
+- Upstream edits are marked `// NEBOKRAI:` (MainScreen start route + TopBar, GameLaunchFlow expiry, LauncherElements relogin,
+  MainActivity, AboutInfoScreen, SettingsScreen, NestedNavKey/NormalNavKey, manifest, themes).

@@ -37,6 +37,8 @@ sealed interface NormalNavKey : TitledNavKey {
 
     /** 启动器主页屏幕 */
     @Serializable data object LauncherMain : NormalNavKey
+    // NEBOKRAI: our own settings screen (RAM, renderer, licences)
+    @Serializable data object NebokraiSettings : NormalNavKey
     /** 账号管理屏幕 */
     @Serializable data class AccountManager(
         val loginMenu: FirstLoginMenu = FirstLoginMenu.NONE

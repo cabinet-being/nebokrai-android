@@ -30,6 +30,7 @@ import android.widget.Toast
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -397,6 +398,12 @@ class MainActivity : BaseAppCompatActivity() {
 
                     //启动游戏流程展示
                     val launchFlow by launchGameViewModel.launchFlow.collectAsStateWithLifecycle()
+                    // NEBOKRAI: tells our home screen when the upstream launch flow (or one of its dialogs) is on screen
+                    val launchOperation by launchGameViewModel.launchGameOperation.collectAsStateWithLifecycle()
+                    LaunchedEffect(launchFlow, launchOperation) {
+                        org.nebokrai.launcher.ui.NebokraiLaunch.active.value =
+                            launchFlow != null || launchOperation != LaunchGameOperation.None
+                    }
                     val flow = launchFlow
                     if (flow != null) {
                         val launchTasks by flow.tasksFlow.collectAsStateWithLifecycle()
@@ -555,6 +562,8 @@ class MainActivity : BaseAppCompatActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        // NEBOKRAI: returning from the OAuth browser tab, nothing to reload
+        if (intent.getBooleanExtra(org.nebokrai.launcher.auth.OAuthRedirectActivity.EXTRA_FROM_OAUTH, false)) return
         handleImportIfNeeded(intent)
         // 重载渲染器
         Renderers.init(true)

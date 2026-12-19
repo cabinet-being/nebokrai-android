@@ -109,11 +109,7 @@ fun AboutInfoScreen(
                             title = BuildKeys.LAUNCHER_NAME,
                             text = stringResource(R.string.about_launcher_version, BuildConfig.VERSION_NAME),
                             button = {
-                                Button(
-                                    onClick = checkUpdate
-                                ) {
-                                    Text(text = stringResource(R.string.upgrade_title))
-                                }
+                                // NEBOKRAI: "check updates" button removed
                                 Button(
                                     onClick = { openLink(URL_PROJECT) }
                                 ) {
@@ -127,11 +123,7 @@ fun AboutInfoScreen(
                             title = stringResource(R.string.about_launcher_author_movtery_title),
                             text = stringResource(R.string.about_launcher_author_movtery_text, launcherName),
                             button = {
-                                Button(
-                                    onClick = { openLink(URL_SUPPORT) }
-                                ) {
-                                    Text(text = stringResource(R.string.about_sponsor))
-                                }
+                                // NEBOKRAI: upstream donation button removed
                             }
                         )
                     }
@@ -146,29 +138,14 @@ fun AboutInfoScreen(
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         val launcherName = remember { launcherName() }
 
-                        ButtonIconItem(
-                            icon = painterResource(R.drawable.img_sponsor),
-                            title = stringResource(R.string.about_sponsors_title),
-                            text = stringResource(R.string.about_sponsors_summary, launcherName),
-                            button = {
-                                Button(
-                                    onClick = onViewSponsors
-                                ) {
-                                    Text(text = stringResource(R.string.generic_view))
-                                }
-                            }
-                        )
+                        // NEBOKRAI: sponsors entry removed
 
                         ButtonIconItem(
                             icon = painterResource(R.drawable.img_avatar_bangbang93),
                             title = "bangbang93",
                             text = stringResource(R.string.about_acknowledgements_bangbang93_text, BuildKeys.LAUNCHER_SHORT_NAME),
                             button = {
-                                Button(
-                                    onClick = { openLink("https://ifdian.net/a/bangbang93") }
-                                ) {
-                                    Text(text = stringResource(R.string.about_sponsor))
-                                }
+                                // NEBOKRAI: donation button removed
                             }
                         )
                         LinkIconItem(
@@ -196,11 +173,7 @@ fun AboutInfoScreen(
                             title = "mcmod-info-mirror",
                             text = stringResource(R.string.about_acknowledgements_mcim_text, BuildKeys.LAUNCHER_SHORT_NAME),
                             button = {
-                                Button(
-                                    onClick = { openLink("https://www.mcimirror.top/sponsor") }
-                                ) {
-                                    Text(text = stringResource(R.string.about_sponsor))
-                                }
+                                // NEBOKRAI: donation button removed
                             }
                         )
                         LinkIconItem(
@@ -222,6 +195,21 @@ fun AboutInfoScreen(
                             text = stringResource(R.string.about_acknowledgements_pojav_text, BuildKeys.LAUNCHER_SHORT_NAME),
                             openLicense = { openLicense(R.raw.lgpl_3_license) },
                             openLink = { openLink("https://github.com/PojavLauncherTeam/PojavLauncher") }
+                        )
+                        // NEBOKRAI: licences of the bundled brand fonts
+                        LinkIconItem(
+                            icon = painterResource(R.drawable.ic_copyright_outlined),
+                            title = "Unbounded",
+                            text = "SIL Open Font License 1.1 — The Unbounded Project Authors",
+                            openLicense = { openLicense(R.raw.ofl_unbounded) },
+                            openLink = { openLink("https://github.com/googlefonts/unbounded") }
+                        )
+                        LinkIconItem(
+                            icon = painterResource(R.drawable.ic_copyright_outlined),
+                            title = "Nunito",
+                            text = "SIL Open Font License 1.1 — The Nunito Project Authors",
+                            openLicense = { openLicense(R.raw.ofl_nunito) },
+                            openLink = { openLink("https://github.com/googlefonts/nunito") }
                         )
                         LinkIconItem(
                             icon = painterResource(R.drawable.ic_github),

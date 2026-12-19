@@ -26,6 +26,9 @@ import com.movtery.zalithlauncher.coroutine.TitledTask
 import com.movtery.zalithlauncher.coroutine.addTask
 import com.movtery.zalithlauncher.coroutine.buildPhase
 import com.movtery.zalithlauncher.game.account.Account
+import com.movtery.zalithlauncher.game.account.AccountLoginException // NEBOKRAI:
+import com.movtery.zalithlauncher.game.account.LoginError // NEBOKRAI:
+import com.movtery.zalithlauncher.game.account.LoginStage // NEBOKRAI:
 import com.movtery.zalithlauncher.game.account.AccountsManager
 import com.movtery.zalithlauncher.game.account.auth_server.AuthServerHelper
 import com.movtery.zalithlauncher.game.account.isLocalAccount
@@ -298,6 +301,10 @@ class GameLaunchFlow(scope: CoroutineScope) {
             password = account.otherPassword!!
         )
         if (!helper.validateOrRefresh(context, account)) {
+            // NEBOKRAI: we never store the password; an empty one means the session expired -> back to our login
+            if (account.otherPassword.isNullOrEmpty()) {
+                throw AccountLoginException(LoginError.CredentialsExpired(LoginStage.AUTH_SERVER_REFRESH))
+            }
             helper.passwordLogin(context, account)
         }
     }

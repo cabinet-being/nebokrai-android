@@ -373,6 +373,13 @@ fun LaunchGameOperation(
                         }
                     )
                 }
+            } else if (operation.account.otherBaseUrl?.trimEnd('/') == org.nebokrai.launcher.Nebokrai.YGGDRASIL) {
+                // NEBOKRAI: our session expired and no password is stored: drop to our login screen with a message
+                LaunchedEffect(Unit) {
+                    org.nebokrai.launcher.auth.NebokraiSession.expire()
+                    launchGameViewModel.updateOperation(LaunchGameOperation.None)
+                    backToMain()
+                }
             } else {
                 OtherAccountReloginDialog(
                     account = operation.account,
