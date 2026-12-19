@@ -35,3 +35,9 @@ workspace/
 
 .vscode/
 
+
+# NEBOKRAI:
+*.jks
+*.keystore
+/*/build/
+*.apk

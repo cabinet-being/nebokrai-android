@@ -1249,4 +1249,6 @@
     <string name="generic_help">Справка</string>
     <string name="duration_format">%s дн. %s ч %s мин</string>
     <string name="error_request_timeout">(%s) Истекло время ожидания запроса сервером</string>
+    <!-- NEBOKRAI: -->
+    <string name="nebokrai_unofficial">Неофициальная модифицированная версия Zalith Launcher</string>
 </resources>

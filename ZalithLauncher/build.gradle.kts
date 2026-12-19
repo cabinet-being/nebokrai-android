@@ -32,6 +32,21 @@ val defaultStorePassword = project.findProperty("default_store_password") as? St
 val defaultKeyPassword = project.findProperty("default_key_password") as? String ?: error("The \"default_key_password\" property is not set in gradle.properties.")
 val defaultCurseForgeApiKey = project.findProperty("curseforge_api_key") as? String
 
+// NEBOKRAI: release signing config and server/site endpoints
+val releaseSigningFile = File(System.getProperty("user.home"), ".config/nebokrai/android-signing.properties")
+val releaseSigning: Properties? = releaseSigningFile.takeIf { it.isFile }?.let { f ->
+    Properties().also { p -> f.inputStream().use { p.load(it) } }
+}
+val nebokraiSite = project.findProperty("nebokrai_site") as? String ?: "https://nebokrai.org"
+val nebokraiServer = project.findProperty("nebokrai_server") as? String ?: "nebokrai.org:25565"
+
+gradle.taskGraph.whenReady {
+    val needsRelease = allTasks.any { it.project == project && it.name.contains("Release") && (it.name.startsWith("assemble") || it.name.startsWith("bundle") || it.name.startsWith("package") || it.name.startsWith("sign")) }
+    if (needsRelease && releaseSigning == null) {
+        throw GradleException("Release signing is not configured: create $releaseSigningFile with keys storeFile, storePassword, keyAlias, keyPassword.")
+    }
+}
+
 val projectArch: String = System.getProperty("arch", "all")
 
 fun getKeyFromLocal(envKey: String, fileName: String? = null, default: String? = null): String {
@@ -218,11 +233,14 @@ android {
     }
 
     signingConfigs {
+        // NEBOKRAI: release signing comes from ~/.config/nebokrai/android-signing.properties (never from the repo)
         create("releaseBuild") {
-            storeFile = file("zalith_launcher.jks")
-            storePassword = getKeyFromLocal("STORE_PASSWORD", ".store_password.txt")
-            keyAlias = "movtery_zalith"
-            keyPassword = getKeyFromLocal("KEY_PASSWORD", ".key_password.txt")
+            if (releaseSigning != null) {
+                storeFile = File(releaseSigning.getProperty("storeFile"))
+                storePassword = releaseSigning.getProperty("storePassword")
+                keyAlias = releaseSigning.getProperty("keyAlias")
+                keyPassword = releaseSigning.getProperty("keyPassword")
+            }
         }
         create("debugBuild") {
             storeFile = file("zalith_launcher_debug.jks")
@@ -233,8 +251,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = zalithPackageName
-        applicationIdSuffix = ".v2"
+        applicationId = "org.nebokrai.launcher" // NEBOKRAI: own application id (upstream: zalithPackageName + ".v2")
         minSdk = 26
         targetSdk = 34
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -407,6 +424,8 @@ buildKeys {
     string("URL_HOME", launcherUrl, true)
     string("CURSEFORGE_API", getKeyFromLocal("CURSEFORGE_API_KEY", ".curseforge_api.txt", defaultCurseForgeApiKey), true)
     string("BUILD_ARCH", projectArch)
+    string("SITE", nebokraiSite) // NEBOKRAI:
+    string("SERVER", nebokraiServer) // NEBOKRAI:
 }
 
 dependencies {
@@ -454,7 +473,7 @@ dependencies {
     implementation(project(":Terracotta"))
     implementation(project(":InputMap"))
     implementation(project(":Guide"))
-    implementation(project(":PetLib"))
+    // NEBOKRAI: PetLib removed
     //NoteWeaver
     implementation(libs.noteweaver.core)
     implementation(libs.noteweaver.android)
