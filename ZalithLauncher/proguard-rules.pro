@@ -59,3 +59,6 @@
 
 # SoraEditor language-textmate
 -keep class org.jcodings.** { *; }
+# NEBOKRAI: our JSON models (manifest, sync state, auth responses) are read by Gson via reflection;
+# R8 renamed their fields in release builds, so the manifest parsed as empty ("can't sync the pack").
+-keep class org.nebokrai.launcher.** { *; }
