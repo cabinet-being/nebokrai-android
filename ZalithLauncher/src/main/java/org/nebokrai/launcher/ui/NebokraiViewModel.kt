@@ -7,7 +7,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import android.os.SystemClock
+import com.movtery.zalithlauncher.ui.AndroidStringText
 import com.movtery.zalithlauncher.utils.logging.Logger
+import kotlinx.coroutines.delay
+import org.nebokrai.launcher.SpeedMeter
+import org.nebokrai.launcher.StallTimer
 import com.movtery.zalithlauncher.viewmodel.EventViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -24,6 +29,7 @@ import org.nebokrai.launcher.auth.NebokraiSession
 import org.nebokrai.launcher.auth.NkAuthException
 import org.nebokrai.launcher.game.GameSetup
 import org.nebokrai.launcher.pack.PackException
+import com.movtery.zalithlauncher.keepalive.TaskKeepAlive
 import org.nebokrai.launcher.pack.PackStage
 import org.nebokrai.launcher.pack.PackSync
 
@@ -44,11 +50,32 @@ sealed interface PlayState {
         val totalBytes: Long = 0,
         val doneFiles: Int = 0,
         val totalFiles: Int = 0,
+        /** What exactly is going on right now (install and download stages), null for the others. */
+        val details: WorkDetails? = null,
     ) : PlayState
 
     data class AskMobileData(val bytes: Long) : PlayState
     data class Failed(val code: String, val detail: String? = null) : PlayState
 }
+
+/** The live "what is downloading now" block of the home screen. */
+data class WorkDetails(
+    /** Install: title of the running upstream task (localized by upstream). */
+    val title: AndroidStringText? = null,
+    /** Install: that task's message (file counts, current step...). */
+    val message: AndroidStringText? = null,
+    /** Install: that task's own 0..1, null when indeterminate. */
+    val taskFraction: Float? = null,
+    val step: Int = 0,
+    val steps: Int = 0,
+    val speedBps: Long? = null,
+    /** NeoForge processor step: CPU work in a separate JVM, no traffic expected. */
+    val processing: Boolean = false,
+    /** Pack sync: basename of the file being downloaded. */
+    val currentFile: String? = null,
+    /** Seconds without any change once above the threshold, else null. */
+    val stalledSec: Int? = null,
+)
 
 sealed interface LoginView {
     data object Form : LoginView
@@ -181,6 +208,33 @@ class NebokraiViewModel : ViewModel() {
         private set
     private var playJob: Job? = null
     private var mobileDataAllowed = false
+    private val stall = StallTimer()
+    private val speed = SpeedMeter()
+
+    private fun nowMs() = SystemClock.elapsedRealtime()
+
+    /** Adds the up-to-date stall time (and, for the pack download, the moving-average speed) to [w]. */
+    private fun refreshed(w: PlayState.Working): PlayState.Working {
+        val d = w.details ?: return w
+        val now = nowMs()
+        return w.copy(
+            details = d.copy(
+                stalledSec = stall.stalledSeconds(now),
+                speedBps = if (w.stage == PlayStage.DOWNLOAD) speed.bytesPerSecond(now) else d.speedBps,
+            ),
+        )
+    }
+
+    /** Once a second: a stall or a decaying speed must show up even when no progress event arrives. */
+    private fun startTicker(): Job = viewModelScope.launch {
+        while (true) {
+            delay(1000)
+            (playState as? PlayState.Working)?.let { w ->
+                val r = refreshed(w)
+                if (r != w) playState = r
+            }
+        }
+    }
     val isWorking: Boolean get() = playState is PlayState.Working
 
     fun cancelPlay() {
@@ -206,6 +260,10 @@ class NebokraiViewModel : ViewModel() {
         if (playJob?.isActive == true) return
         val app = context.applicationContext
         playJob = viewModelScope.launch {
+            // NEBOKRAI: hold upstream's foreground keep-alive service for the whole pipeline (sync included),
+            // so downloads go on with the app in the background; GameInstaller alone only covered the install.
+            TaskKeepAlive.acquire()
+            val ticker = startTicker()
             try {
                 runPlay(context, app, events)
             } catch (e: CancellationException) {
@@ -217,6 +275,9 @@ class NebokraiViewModel : ViewModel() {
             } catch (e: Exception) {
                 Logger.error("Nebokrai", "Play failed", e)
                 playState = PlayState.Failed("install", e.message)
+            } finally {
+                ticker.cancel()
+                TaskKeepAlive.release()
             }
         }
     }
@@ -253,19 +314,27 @@ class NebokraiViewModel : ViewModel() {
 
         if (needInstall) {
             playState = PlayState.Working(PlayStage.INSTALL)
-            GameSetup.install(context, manifest, viewModelScope) { f ->
-                playState = PlayState.Working(PlayStage.INSTALL, fraction = f)
+            stall.reset(nowMs())
+            GameSetup.install(context, manifest, viewModelScope) { snap ->
+                stall.touch(nowMs(), snap.signature)
+                playState = refreshed(PlayState.Working(PlayStage.INSTALL, fraction = snap.fraction, details = snap.details))
             }
         }
 
+        stall.reset(nowMs())
+        speed.reset()
         val dl = viewModelScope.launch {
             sync.progress.collect { p ->
                 if (p.stage == PackStage.DOWNLOADING || p.stage == PackStage.CLEANING) {
-                    playState = PlayState.Working(
+                    val now = nowMs()
+                    speed.record(now, p.doneBytes)
+                    stall.touch(now, listOf(p.doneBytes, p.doneFiles, p.currentFile))
+                    playState = refreshed(PlayState.Working(
                         PlayStage.DOWNLOAD,
                         fraction = if (p.totalBytes > 0) p.doneBytes.toFloat() / p.totalBytes else null,
                         p.doneBytes, p.totalBytes, p.doneFiles, p.totalFiles,
-                    )
+                        details = WorkDetails(currentFile = p.currentFile),
+                    ))
                 }
             }
         }

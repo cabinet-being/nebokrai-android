@@ -36,6 +36,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import com.movtery.zalithlauncher.ui.resolveAndroidString
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.movtery.zalithlauncher.R
@@ -183,7 +185,8 @@ private fun PlayDetails(state: PlayState, onCancel: () -> Unit) {
                 PlayStage.INSTALL -> stringResource(R.string.nb_progress_install)
                 PlayStage.LAUNCH -> stringResource(R.string.nb_progress_launch)
             }
-            if (text != null) Text(text, color = Nb.Text2, style = MaterialTheme.typography.bodySmall, maxLines = 2)
+            if (text != null && state.details == null) Text(text, color = Nb.Text2, style = MaterialTheme.typography.bodySmall, maxLines = 2)
+            state.details?.let { WorkDetailsLines(state, it, fallback = text) }
             if (state.stage != PlayStage.LAUNCH) {
                 if (state.fraction != null) {
                     LinearProgressIndicator(
@@ -205,5 +208,44 @@ private fun PlayDetails(state: PlayState, onCancel: () -> Unit) {
             state.detail?.let { Text(it, color = Nb.Faint, style = MaterialTheme.typography.labelSmall, maxLines = 2) }
         }
         else -> Unit
+    }
+}
+
+/** 2-3 compact one-line texts: what is going on right now, speed, and the stall warning. */
+@Composable
+private fun WorkDetailsLines(state: PlayState.Working, d: WorkDetails, fallback: String?) {
+    val style = MaterialTheme.typography.labelSmall
+    @Composable
+    fun Line(text: String, color: Color = Nb.Text2, lines: Int = 1) =
+        Text(text, color = color, style = style, maxLines = lines, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth())
+
+    val speed = d.speedBps?.takeIf { it > 0 }?.let { stringResource(R.string.nb_speed, it / (1024.0 * 1024.0)) }
+    if (state.stage == PlayStage.DOWNLOAD) {
+        d.currentFile?.let { Line(stringResource(R.string.nb_detail_file, it)) }
+        val mb = stringResource(
+            R.string.nb_progress_download,
+            (state.doneBytes / (1024 * 1024)).toInt(), (state.totalBytes / (1024 * 1024)).toInt(),
+            state.doneFiles, state.totalFiles,
+        )
+        Line(if (speed != null) "$mb · $speed" else mb)
+    } else {
+        val title = d.title?.let { resolveAndroidString(it).text }
+        if (title != null) {
+            Line(if (d.steps > 0) stringResource(R.string.nb_install_step, d.step, d.steps, title) else title)
+        } else if (fallback != null) {
+            Line(fallback)
+        }
+        if (d.processing) {
+            Line(stringResource(R.string.nb_install_processing), lines = 3)
+        } else {
+            val msg = d.message?.let { resolveAndroidString(it).text }
+            val own = d.taskFraction?.let { "${(it.coerceIn(0f, 1f) * 100).toInt()}%" }
+            val parts = listOfNotNull(msg, own, speed)
+            if (parts.isNotEmpty()) Line(parts.joinToString(" · "))
+        }
+    }
+    d.stalledSec?.let {
+        if (d.processing) Line(stringResource(R.string.nb_stall_soft, it), Nb.Faint, lines = 2)
+        else Line(stringResource(R.string.nb_stall, it), Nb.Error)
     }
 }

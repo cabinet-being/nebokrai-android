@@ -50,6 +50,12 @@
     <string name="nb_progress_checking">Files checked: %1$d of %2$d</string>
     <string name="nb_progress_download">%1$d of %2$d MB · files %3$d of %4$d</string>
     <string name="nb_progress_install">Minecraft and NeoForge — first run only</string>
+    <string name="nb_speed">%1$.1f MB/s</string>
+    <string name="nb_detail_file">File: %s</string>
+    <string name="nb_install_step">Step %1$d of %2$d: %3$s</string>
+    <string name="nb_install_processing">NeoForge: processing game files on the phone — can take several minutes, the percentage may stay still</string>
+    <string name="nb_stall">No data for %d s…</string>
+    <string name="nb_stall_soft">Still working for %d s — no traffic in this step, that is normal</string>
     <string name="nb_progress_launch">Starting the game</string>
     <string name="nb_mobile_title">Mobile data</string>
     <string name="nb_mobile_text">About %1$d MB must be downloaded and you are not on Wi-Fi. Continue?</string>

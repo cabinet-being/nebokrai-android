@@ -1,5 +1,6 @@
 package org.nebokrai.launcher
 
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import mockwebserver3.Dispatcher
 import mockwebserver3.MockResponse
@@ -15,6 +16,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.nebokrai.launcher.pack.PackException
+import org.nebokrai.launcher.pack.PackStage
 import org.nebokrai.launcher.pack.PackSync
 import java.io.File
 import java.nio.file.Files
@@ -113,6 +115,25 @@ class PackSyncTest {
         runSync()
         assertFalse(File(dir, "mods/a.jar").exists())
         assertEquals("mine", File(dir, "saves/world.dat").readText())
+    }
+
+    @Test
+    fun progressReportsCurrentFileBasename() {
+        setManifest(entry("mods/deep/a.jar", ByteArray(300_000) { 7 }))
+        val s = sync()
+        val seen = java.util.Collections.synchronizedList(ArrayList<String?>())
+        runBlocking {
+            val m = s.fetchManifest()
+            val prepared = s.prepare(m)
+            val job = launch(kotlinx.coroutines.Dispatchers.Unconfined) {
+                s.progress.collect { if (it.stage == PackStage.DOWNLOADING) seen.add(it.currentFile) }
+            }
+            s.apply(prepared)
+            job.cancel()
+        }
+        assertTrue("saw $seen", seen.contains("a.jar"))
+        assertTrue(seen.none { it != null && it.contains('/') })
+        assertEquals(null, s.progress.value.currentFile) // done: nothing active
     }
 
     @Test

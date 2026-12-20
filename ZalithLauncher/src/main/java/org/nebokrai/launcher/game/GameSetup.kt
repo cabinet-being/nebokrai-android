@@ -1,6 +1,9 @@
 package org.nebokrai.launcher.game
 
 import android.content.Context
+import com.movtery.zalithlauncher.R
+import com.movtery.zalithlauncher.ui.AndroidStringText
+import org.nebokrai.launcher.ui.WorkDetails
 import com.movtery.zalithlauncher.coroutine.TitledTask
 import com.movtery.zalithlauncher.coroutine.TaskStage
 import com.movtery.zalithlauncher.game.addons.modloader.ModLoader
@@ -19,6 +22,7 @@ import com.movtery.zalithlauncher.setting.RendererSettings
 import com.movtery.zalithlauncher.utils.platform.getMaxMemoryForSettings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
@@ -29,6 +33,13 @@ import org.nebokrai.launcher.pack.PackPlanner
 import java.io.File
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
+
+class InstallSnapshot(
+    val fraction: Float?,
+    val details: WorkDetails?,
+    /** Changes whenever something visible moves; fed to the stall timer. */
+    val signature: Any? = null,
+)
 
 /** Makes sure upstream version `Nebokrai` exists with the manifest's Minecraft + NeoForge and our settings. */
 object GameSetup {
@@ -58,9 +69,9 @@ object GameSetup {
     /**
      * Installs (or reinstalls on a loader mismatch) through upstream [GameInstaller].
      * A reinstall removes only `Nebokrai.json` and the launcher config; mods, config and saves stay.
-     * @param onProgress 0..1 of the whole install, null while unknown
+     * @param onUpdate polled twice a second: overall 0..1 and what the running upstream task is doing
      */
-    suspend fun install(context: Context, manifest: Manifest, scope: CoroutineScope, onProgress: (Float?) -> Unit) {
+    suspend fun install(context: Context, manifest: Manifest, scope: CoroutineScope, onUpdate: (InstallSnapshot) -> Unit) {
         val list = NeoForgeVersions.fetchNeoForgeList(gameVersion = manifest.minecraft)
             ?: throw PackException("NeoForge list unavailable")
         val neoforge = list.firstOrNull { it.versionName == manifest.loaderVersion }
@@ -79,7 +90,11 @@ object GameSetup {
             scope = scope,
         )
         val watcher = scope.launch {
-            installer.tasksFlow.collect { tasks -> onProgress(overall(tasks)) }
+            // Task progress/message/speed are separate flows of each task: poll them instead of the list flow.
+            while (true) {
+                onUpdate(snapshot(installer.tasksFlow.value))
+                delay(500)
+            }
         }
         try {
             suspendCancellableCoroutine { cont ->
@@ -93,6 +108,24 @@ object GameSetup {
         } finally {
             watcher.cancel()
         }
+    }
+
+    /** The running task of the upstream install as shown on the home screen. */
+    internal fun snapshot(tasks: List<TitledTask>): InstallSnapshot {
+        val idx = tasks.indexOfFirst { it.task.stage.value == TaskStage.RUNNING }
+        val fraction = overall(tasks)
+        if (idx < 0) return InstallSnapshot(fraction, null, fraction)
+        val t = tasks[idx]
+        val title = t.title
+        val processing = title is AndroidStringText.StringRes && title.key == R.string.download_game_install_base_install
+        val own = t.task.progress.value.takeIf { it >= 0f }
+        val message = t.task.message.value
+        val speed = t.task.rateBytesPerSec.value?.takeIf { it > 0 }
+        val details = WorkDetails(
+            title = title, message = message, taskFraction = own,
+            step = idx + 1, steps = tasks.size, speedBps = speed, processing = processing,
+        )
+        return InstallSnapshot(fraction, details, listOf(idx, own, message, t.task.rateBytesPerSec.value))
     }
 
     private fun overall(tasks: List<TitledTask>): Float? {

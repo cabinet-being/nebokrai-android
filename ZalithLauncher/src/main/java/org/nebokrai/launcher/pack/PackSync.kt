@@ -39,7 +39,21 @@ data class PackProgress(
     val totalBytes: Long = 0,
     val doneFiles: Int = 0,
     val totalFiles: Int = 0,
+    /** Basename of the most recently started file that is still downloading, null when none. */
+    val currentFile: String? = null,
 )
+
+/** Files being downloaded right now; [current] is the most recently started one still active. Thread-safe. */
+class ActiveFiles {
+    private val active = ArrayList<String>()
+
+    fun start(path: String) = synchronized(active) { active.add(path); Unit }
+
+    fun finish(path: String) = synchronized(active) { active.remove(path); Unit }
+
+    /** Basename of the newest active file. */
+    fun current(): String? = synchronized(active) { active.lastOrNull()?.substringAfterLast('/') }
+}
 
 /** The plan together with the state it was computed from, so [PackSync.apply] does not recompute it. */
 class PreparedSync(val manifest: Manifest, val plan: Plan, internal val state: SyncState)
@@ -132,10 +146,11 @@ class PackSync(
         val totalBytes = plan.downloadBytes
         val doneBytes = AtomicLong(0)
         val doneFiles = java.util.concurrent.atomic.AtomicInteger(0)
+        val active = ActiveFiles()
         fun report() {
             _progress.value = PackProgress(
                 PackStage.DOWNLOADING, doneBytes.get().coerceAtMost(totalBytes), totalBytes,
-                doneFiles.get(), plan.downloads.size,
+                doneFiles.get(), plan.downloads.size, active.current(),
             )
         }
         report()
@@ -145,7 +160,13 @@ class PackSync(
             plan.downloads.map { entry ->
                 async {
                     sem.withPermit {
-                        downloadOne(entry) { n -> doneBytes.addAndGet(n); report() }
+                        active.start(entry.path)
+                        report()
+                        try {
+                            downloadOne(entry) { n -> doneBytes.addAndGet(n); report() }
+                        } finally {
+                            active.finish(entry.path)
+                        }
                         doneFiles.incrementAndGet()
                         report()
                     }
