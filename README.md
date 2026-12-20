@@ -1,3 +1,12 @@
+# Небокрай — Android launcher
+
+**Unofficial modified version of Zalith Launcher 2** for the Nebokrai Cobblemon server (https://nebokrai.org):
+login (Google or nebokrai.org account), one «Грати» button, automatic modpack sync from the server manifest.
+Branch `nebokrai`; design, server contracts and build notes: [NEBOKRAI.md](NEBOKRAI.md). Licensed GPL-3.0 with the
+upstream §7 terms (see the License section below). Not affiliated with the Zalith Launcher team.
+
+---
+
 # Zalith Launcher 2
 ![Downloads](https://img.shields.io/github/downloads/ZalithLauncher/ZalithLauncher2/total)
 [![Sponsor](https://img.shields.io/badge/sponsor-30363D?logo=GitHub-Sponsors)](https://afdian.com/a/MovTery)
