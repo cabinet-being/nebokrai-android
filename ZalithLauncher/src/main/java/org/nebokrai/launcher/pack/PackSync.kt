@@ -25,6 +25,7 @@ import org.nebokrai.launcher.Nebokrai
 import org.nebokrai.launcher.executeCancellable
 import java.io.File
 import java.io.IOException
+import java.io.InputStream
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 import java.nio.file.attribute.BasicFileAttributes
@@ -99,6 +100,7 @@ class PackSync(
     private val manifestUrl: String = Nebokrai.MANIFEST_URL,
     private val fileUrl: (String) -> String = Nebokrai::fileUrl,
     private val parallelism: Int = 4,
+    private val bundled: List<BundledMod> = emptyList(),
 ) {
     private val _progress = MutableStateFlow(PackProgress())
     val progress: StateFlow<PackProgress> = _progress.asStateFlow()
@@ -117,7 +119,8 @@ class PackSync(
             throw PackException("unsupported manifest")
         }
         if (m.loader != "neoforge") throw PackException("unsupported loader ${m.loader}")
-        m
+        val extra = BundledMods.missingFrom(m.files, bundled)
+        if (extra.isEmpty()) m else Manifest(m.format, m.minecraft, m.loader, m.loaderVersion, m.files + extra.map { it.entry })
     }
 
     /** Hashes local files (cached) and decides what to download. */
@@ -235,24 +238,31 @@ class PackSync(
     private class HttpStatus(val code: Int) : IOException("HTTP $code")
 
     private suspend fun downloadAttempt(entry: FileEntry, part: File, onBytes: (Long) -> Unit) {
+        val local = bundled.find { it.entry.path == entry.path && it.entry.blake3 == entry.blake3 }
+        if (local != null) {
+            local.open().use { copyVerified(it, entry, part, onBytes) }
+            return
+        }
         client.newCall(Request.Builder().url(fileUrl(entry.blake3)).build()).executeCancellable { res ->
             if (!res.isSuccessful) throw HttpStatus(res.code)
-            val hash = Blake3.initHash()
-            val buf = ByteArray(64 * 1024)
-            part.outputStream().use { out ->
-                res.body.byteStream().use { input ->
-                    while (true) {
-                        val n = input.read(buf)
-                        if (n < 0) break
-                        out.write(buf, 0, n)
-                        hash.update(buf, 0, n)
-                        onBytes(n.toLong())
-                    }
-                }
-            }
-            val got = Hex.encodeHexString(hash.doFinalize(32))
-            if (got != entry.blake3) throw IOException("hash mismatch for ${entry.path}")
+            res.body.byteStream().use { copyVerified(it, entry, part, onBytes) }
         }
+    }
+
+    private fun copyVerified(input: InputStream, entry: FileEntry, part: File, onBytes: (Long) -> Unit) {
+        val hash = Blake3.initHash()
+        val buf = ByteArray(64 * 1024)
+        part.outputStream().use { out ->
+            while (true) {
+                val n = input.read(buf)
+                if (n < 0) break
+                out.write(buf, 0, n)
+                hash.update(buf, 0, n)
+                onBytes(n.toLong())
+            }
+        }
+        val got = Hex.encodeHexString(hash.doFinalize(32))
+        if (got != entry.blake3) throw IOException("hash mismatch for ${entry.path}")
     }
 
     private suspend fun httpGet(url: String): String {

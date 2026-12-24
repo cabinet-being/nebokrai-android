@@ -36,6 +36,7 @@ import com.movtery.zalithlauncher.game.account.isMicrosoftAccount
 import com.movtery.zalithlauncher.game.account.isReloginRequired
 import com.movtery.zalithlauncher.game.account.microsoft.validateAccessToken
 import com.movtery.zalithlauncher.game.account.refreshMicrosoft
+import com.movtery.zalithlauncher.game.control.ControlManager // NEBOKRAI:
 import com.movtery.zalithlauncher.game.download.game.GameLibDownloader
 import com.movtery.zalithlauncher.game.renderer.RendererInterface
 import com.movtery.zalithlauncher.game.renderer.Renderers
@@ -57,6 +58,7 @@ import com.movtery.zalithlauncher.game.version.mod.isEnabled
 import com.movtery.zalithlauncher.game.versioninfo.models.GameManifest
 import com.movtery.zalithlauncher.ui.activities.runGame
 import com.movtery.zalithlauncher.ui.androidText
+import org.nebokrai.launcher.controls.NebokraiControls // NEBOKRAI:
 import com.movtery.zalithlauncher.utils.GSON
 import com.movtery.zalithlauncher.utils.device.VulkanCheckRequest
 import com.movtery.zalithlauncher.utils.network.isNetworkAvailable
@@ -218,7 +220,7 @@ class GameLaunchFlow(scope: CoroutineScope) {
                 title = androidText(R.string.launch_check_environment),
                 dispatcher = Dispatchers.IO
             ) { task ->
-                val patchedManifest = checkMods(version)
+                val patchedManifest = checkMods(context, version)
                 checkRendererSupport(
                     version = version,
                     ensureVulkanSupported = ensureVulkanSupported,
@@ -337,7 +339,7 @@ class GameLaunchFlow(scope: CoroutineScope) {
      * 扫描模组列表并开启对应功能
      * @return 经过补丁的游戏清单，为 null 则表示没什么补丁
      */
-    private suspend fun checkMods(version: Version): GameManifest? {
+    private suspend fun checkMods(context: Context, version: Version): GameManifest? {
         val modsDir = VersionFolders.MOD.getDir(version.getGameDir())
         val mods = AllModReader(modsDir).readAllLocals()
         version.fpeEmulatorModDetected = detectFpeEmulatorMods(mods)
@@ -345,6 +347,8 @@ class GameLaunchFlow(scope: CoroutineScope) {
         if (mods.any { it.id == "touchcontroller" && it.file.isEnabled() }) {
             version.enableTouchProxy = true
         }
+        // NEBOKRAI: the layout and the way windows are tapped depend on that mod
+        if (NebokraiControls.onGameMods(context, version.enableTouchProxy)) ControlManager.refresh()
 
         val patched = patchLwjgl3ifyIfNeeded(version, mods)
         return patched

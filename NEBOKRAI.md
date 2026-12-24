@@ -96,3 +96,8 @@ Then `VersionConfig`: isolation on, `renderer` = user choice (default MobileGlue
   ZalithLauncher/src/main/assets/nebokrai_layout.json`. Buttons send the default PC keys, so change it when a mod's key changes.
 - `org/nebokrai/launcher/controls/NebokraiControls.kt` installs it as `control_layouts/nebokrai.json` and selects it unless the
   player has a layout of their own. Later versions replace it only while the player has not edited it.
+- `assets/nebokrai_touch_layout.json` (third argument of the same script) is for a pack with the TouchController mod: only
+  "close" and the keyboard, both in windows. `NebokraiControls.onGameMods` selects it at launch and sets the mouse to "click"
+  the first time the mod is there; without the mod the full layout comes back.
+- Test build with mods the pack does not have yet: put the jars into `assets/nebokrai_test_mods/` (git-ignored) before
+  the build. `PackSync` adds them to the manifest until the pack has the same mod. The server must allow their hashes.

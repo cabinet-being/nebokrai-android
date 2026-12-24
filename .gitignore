@@ -41,3 +41,4 @@ workspace/
 *.keystore
 /*/build/
 *.apk
+/ZalithLauncher/src/main/assets/nebokrai_test_mods/

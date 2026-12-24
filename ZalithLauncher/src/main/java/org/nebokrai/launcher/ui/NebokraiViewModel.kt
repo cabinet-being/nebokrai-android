@@ -15,11 +15,13 @@ import org.nebokrai.launcher.SpeedMeter
 import org.nebokrai.launcher.StallTimer
 import com.movtery.zalithlauncher.viewmodel.EventViewModel
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import org.nebokrai.launcher.Nebokrai
 import org.nebokrai.launcher.auth.GoogleLogin
@@ -28,6 +30,7 @@ import org.nebokrai.launcher.auth.NebokraiAuthApi
 import org.nebokrai.launcher.auth.NebokraiSession
 import org.nebokrai.launcher.auth.NkAuthException
 import org.nebokrai.launcher.game.GameSetup
+import org.nebokrai.launcher.pack.BundledMods
 import org.nebokrai.launcher.pack.PackException
 import com.movtery.zalithlauncher.keepalive.TaskKeepAlive
 import org.nebokrai.launcher.pack.PackStage
@@ -305,8 +308,9 @@ class NebokraiViewModel : ViewModel() {
     }
 
     private suspend fun runPlay(context: Context, app: Context, events: EventViewModel) {
-        val sync = PackSync(GameSetup.gameDir())
         playState = PlayState.Working(PlayStage.MANIFEST)
+        val bundled = withContext(Dispatchers.IO) { BundledMods.load(app) }
+        val sync = PackSync(GameSetup.gameDir(), bundled = bundled)
         val manifest = sync.fetchManifest()
 
         val needInstall = GameSetup.needsInstall(manifest)

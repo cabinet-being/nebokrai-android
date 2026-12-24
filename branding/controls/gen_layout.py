@@ -1,5 +1,5 @@
 """Builds the Nebokrai touch layout from Zalith Launcher 2's default_layout.json.
-usage: gen.py default_layout.json out.json"""
+usage: gen_layout.py default_layout.json nebokrai_layout.json [nebokrai_touch_layout.json]"""
 import json,copy,sys,hashlib
 d=json.load(open(sys.argv[1]))
 L={l['name']:l for l in d['layers']}
@@ -60,3 +60,13 @@ d['layers']+=new
 d['info']['name']={"default":"Nebokrai","matchQueue":[{"language_tag":"uk","value":"Небокрай"},{"language_tag":"ru","value":"Небокрай"}]}
 d['info']['versionCode']=1; d['info']['versionName']='1.0'
 json.dump(d,open(sys.argv[2],'w'),ensure_ascii=False,indent=1)
+# With the TouchController mod the game draws its own buttons. What is left for the launcher: closing a window and typing.
+if len(sys.argv)>3:
+    t=copy.deepcopy(d)
+    menu=layer('menu',[
+     btn('close',('✕','✕','✕'),.0,.0,.055,.1,K('ESCAPE'),mid),
+     btn('ime',('Клавіатура','Клавиатура','Keyboard'),.0,.115,.1,.08,[('launcher_event','launcher.event.switch_ime')],mid)])
+    menu['visibilityType']='in_menu'
+    t['layers']=[menu]
+    t['info']['name']={"default":"Nebokrai: touch","matchQueue":[{"language_tag":"uk","value":"Небокрай: як у Bedrock"},{"language_tag":"ru","value":"Небокрай: как в Bedrock"}]}
+    json.dump(t,open(sys.argv[3],'w'),ensure_ascii=False,indent=1)

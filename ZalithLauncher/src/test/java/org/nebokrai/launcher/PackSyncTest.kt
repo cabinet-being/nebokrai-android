@@ -15,6 +15,8 @@ import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import org.nebokrai.launcher.pack.BundledMod
+import org.nebokrai.launcher.pack.BundledMods
 import org.nebokrai.launcher.pack.PackException
 import org.nebokrai.launcher.pack.PackStage
 import org.nebokrai.launcher.pack.PackSync
@@ -64,10 +66,11 @@ class PackSyncTest {
         dir.deleteRecursively()
     }
 
-    private fun sync() = PackSync(
+    private fun sync(bundled: List<BundledMod> = emptyList()) = PackSync(
         dir,
         manifestUrl = server.url("/pack/mobile/manifest.json").toString(),
         fileUrl = { server.url("/pack/files/$it").toString() },
+        bundled = bundled,
     )
 
     private fun runSync(): PackSync = sync().also { s ->
@@ -115,6 +118,27 @@ class PackSyncTest {
         runSync()
         assertFalse(File(dir, "mods/a.jar").exists())
         assertEquals("mine", File(dir, "saves/world.dat").readText())
+    }
+
+    @Test
+    fun bundledModStaysUntilThePackHasIt() {
+        val touch = listOf(BundledMods.of("Touch-0.1.0.jar") { "from-apk".byteInputStream() })
+        fun run(bundled: List<BundledMod>) = sync(bundled).let { s -> runBlocking { s.apply(s.prepare(s.fetchManifest())) } }
+        setManifest(entry("mods/a.jar", "jar-a".toByteArray()))
+        run(touch)
+        assertEquals("from-apk", File(dir, "mods/Touch-0.1.0.jar").readText())
+        assertEquals("jar-a", File(dir, "mods/a.jar").readText())
+
+        // the pack got its own copy: it replaces the bundled one
+        setManifest(entry("mods/a.jar", "jar-a".toByteArray()), entry("mods/Touch-0.2.0.jar", "from-pack".toByteArray()))
+        run(touch)
+        assertEquals("from-pack", File(dir, "mods/Touch-0.2.0.jar").readText())
+        assertFalse(File(dir, "mods/Touch-0.1.0.jar").exists())
+
+        // an ordinary build removes what a test build put there
+        setManifest(entry("mods/a.jar", "jar-a".toByteArray()))
+        run(emptyList())
+        assertFalse(File(dir, "mods/Touch-0.2.0.jar").exists())
     }
 
     @Test

@@ -1,0 +1,557 @@
+{
+ "info": {
+  "name": {
+   "default": "Nebokrai: touch",
+   "matchQueue": [
+    {
+     "language_tag": "uk",
+     "value": "Небокрай: як у Bedrock"
+    },
+    {
+     "language_tag": "ru",
+     "value": "Небокрай: как в Bedrock"
+    }
+   ]
+  },
+  "author": {
+   "default": "MovTery",
+   "matchQueue": [
+    {
+     "language_tag": "zh",
+     "value": "墨北Mov"
+    }
+   ]
+  },
+  "description": {
+   "default": "",
+   "matchQueue": []
+  },
+  "versionCode": 1,
+  "versionName": "1.0"
+ },
+ "layers": [
+  {
+   "name": "menu",
+   "uuid": "da0c14047f82",
+   "hide": false,
+   "visibilityType": "in_menu",
+   "normalButtons": [
+    {
+     "text": {
+      "default": "✕",
+      "matchQueue": [
+       {
+        "language_tag": "uk",
+        "value": "✕"
+       },
+       {
+        "language_tag": "ru",
+        "value": "✕"
+       }
+      ]
+     },
+     "uuid": "2c570ff3aebfe18e49",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "buttonSize": {
+      "type": "percentage",
+      "widthDp": 50.0,
+      "heightDp": 50.0,
+      "widthPercentage": 550,
+      "heightPercentage": 1000,
+      "widthReference": "screen_width",
+      "heightReference": "screen_height"
+     },
+     "buttonStyle": "d1096cf91caa",
+     "visibilityType": "always",
+     "clickEvents": [
+      {
+       "type": "key",
+       "key": "GLFW_KEY_ESCAPE"
+      }
+     ],
+     "isSwipple": false,
+     "isPenetrable": false,
+     "isToggleable": false
+    },
+    {
+     "text": {
+      "default": "Keyboard",
+      "matchQueue": [
+       {
+        "language_tag": "uk",
+        "value": "Клавіатура"
+       },
+       {
+        "language_tag": "ru",
+        "value": "Клавиатура"
+       }
+      ]
+     },
+     "uuid": "23eb481543ab58a89e",
+     "position": {
+      "x": 0,
+      "y": 1250
+     },
+     "buttonSize": {
+      "type": "percentage",
+      "widthDp": 50.0,
+      "heightDp": 50.0,
+      "widthPercentage": 1000,
+      "heightPercentage": 800,
+      "widthReference": "screen_width",
+      "heightReference": "screen_height"
+     },
+     "buttonStyle": "d1096cf91caa",
+     "visibilityType": "always",
+     "clickEvents": [
+      {
+       "type": "launcher_event",
+       "key": "launcher.event.switch_ime"
+      }
+     ],
+     "isSwipple": false,
+     "isPenetrable": false,
+     "isToggleable": false
+    }
+   ]
+  }
+ ],
+ "styles": [
+  {
+   "name": "topend",
+   "uuid": "21b054786830",
+   "animateSwap": false,
+   "commonStyle": false,
+   "lightStyle": {
+    "alpha": 1.0,
+    "pressedAlpha": 1.0,
+    "backgroundColor": 2147483648,
+    "pressedBackgroundColor": 3012069512,
+    "contentColor": 4294967295,
+    "pressedContentColor": 4294967295,
+    "borderWidth": 0,
+    "pressedBorderWidth": 0,
+    "borderColor": 4294967295,
+    "pressedBorderColor": 4294967295,
+    "borderRadius": {
+     "topStart": 0.0,
+     "topEnd": 40.0,
+     "bottomEnd": 0.0,
+     "bottomStart": 0.0
+    },
+    "pressedBorderRadius": {
+     "topStart": 0.0,
+     "topEnd": 40.0,
+     "bottomEnd": 0.0,
+     "bottomStart": 0.0
+    }
+   },
+   "darkStyle": {
+    "alpha": 1.0,
+    "pressedAlpha": 1.0,
+    "backgroundColor": 2147483648,
+    "pressedBackgroundColor": 3012069512,
+    "contentColor": 4294967295,
+    "pressedContentColor": 4294967295,
+    "borderWidth": 0,
+    "pressedBorderWidth": 0,
+    "borderColor": 4294967295,
+    "pressedBorderColor": 4294967295,
+    "borderRadius": {
+     "topStart": 0.0,
+     "topEnd": 40.0,
+     "bottomEnd": 0.0,
+     "bottomStart": 0.0
+    },
+    "pressedBorderRadius": {
+     "topStart": 0.0,
+     "topEnd": 40.0,
+     "bottomEnd": 0.0,
+     "bottomStart": 0.0
+    }
+   }
+  },
+  {
+   "name": "topstart",
+   "uuid": "43f4fb63f80a",
+   "animateSwap": false,
+   "commonStyle": false,
+   "lightStyle": {
+    "alpha": 1.0,
+    "pressedAlpha": 1.0,
+    "backgroundColor": 2147483648,
+    "pressedBackgroundColor": 3012069512,
+    "contentColor": 4294967295,
+    "pressedContentColor": 4294967295,
+    "borderWidth": 0,
+    "pressedBorderWidth": 0,
+    "borderColor": 4294967295,
+    "pressedBorderColor": 4294967295,
+    "borderRadius": {
+     "topStart": 40.0,
+     "topEnd": 0.0,
+     "bottomEnd": 0.0,
+     "bottomStart": 0.0
+    },
+    "pressedBorderRadius": {
+     "topStart": 40.0,
+     "topEnd": 0.0,
+     "bottomEnd": 0.0,
+     "bottomStart": 0.0
+    }
+   },
+   "darkStyle": {
+    "alpha": 1.0,
+    "pressedAlpha": 1.0,
+    "backgroundColor": 2147483648,
+    "pressedBackgroundColor": 3012069512,
+    "contentColor": 4294967295,
+    "pressedContentColor": 4294967295,
+    "borderWidth": 0,
+    "pressedBorderWidth": 0,
+    "borderColor": 4294967295,
+    "pressedBorderColor": 4294967295,
+    "borderRadius": {
+     "topStart": 40.0,
+     "topEnd": 0.0,
+     "bottomEnd": 0.0,
+     "bottomStart": 0.0
+    },
+    "pressedBorderRadius": {
+     "topStart": 40.0,
+     "topEnd": 0.0,
+     "bottomEnd": 0.0,
+     "bottomStart": 0.0
+    }
+   }
+  },
+  {
+   "name": "bottomend",
+   "uuid": "0fa337d97f90",
+   "animateSwap": false,
+   "commonStyle": false,
+   "lightStyle": {
+    "alpha": 1.0,
+    "pressedAlpha": 1.0,
+    "backgroundColor": 2147483648,
+    "pressedBackgroundColor": 3012069512,
+    "contentColor": 4294967295,
+    "pressedContentColor": 4294967295,
+    "borderWidth": 0,
+    "pressedBorderWidth": 0,
+    "borderColor": 4294967295,
+    "pressedBorderColor": 4294967295,
+    "borderRadius": {
+     "topStart": 0.0,
+     "topEnd": 0.0,
+     "bottomEnd": 40.0,
+     "bottomStart": 0.0
+    },
+    "pressedBorderRadius": {
+     "topStart": 0.0,
+     "topEnd": 0.0,
+     "bottomEnd": 40.0,
+     "bottomStart": 0.0
+    }
+   },
+   "darkStyle": {
+    "alpha": 1.0,
+    "pressedAlpha": 1.0,
+    "backgroundColor": 2147483648,
+    "pressedBackgroundColor": 3012069512,
+    "contentColor": 4294967295,
+    "pressedContentColor": 4294967295,
+    "borderWidth": 0,
+    "pressedBorderWidth": 0,
+    "borderColor": 4294967295,
+    "pressedBorderColor": 4294967295,
+    "borderRadius": {
+     "topStart": 0.0,
+     "topEnd": 0.0,
+     "bottomEnd": 40.0,
+     "bottomStart": 0.0
+    },
+    "pressedBorderRadius": {
+     "topStart": 0.0,
+     "topEnd": 0.0,
+     "bottomEnd": 40.0,
+     "bottomStart": 0.0
+    }
+   }
+  },
+  {
+   "name": "bottomstart",
+   "uuid": "a5824dc0029d",
+   "animateSwap": false,
+   "commonStyle": false,
+   "lightStyle": {
+    "alpha": 1.0,
+    "pressedAlpha": 1.0,
+    "backgroundColor": 2147483648,
+    "pressedBackgroundColor": 3012069512,
+    "contentColor": 4294967295,
+    "pressedContentColor": 4294967295,
+    "borderWidth": 0,
+    "pressedBorderWidth": 0,
+    "borderColor": 4294967295,
+    "pressedBorderColor": 4294967295,
+    "borderRadius": {
+     "topStart": 0.0,
+     "topEnd": 0.0,
+     "bottomEnd": 0.0,
+     "bottomStart": 40.0
+    },
+    "pressedBorderRadius": {
+     "topStart": 0.0,
+     "topEnd": 0.0,
+     "bottomEnd": 0.0,
+     "bottomStart": 40.0
+    }
+   },
+   "darkStyle": {
+    "alpha": 1.0,
+    "pressedAlpha": 1.0,
+    "backgroundColor": 2147483648,
+    "pressedBackgroundColor": 3012069512,
+    "contentColor": 4294967295,
+    "pressedContentColor": 4294967295,
+    "borderWidth": 0,
+    "pressedBorderWidth": 0,
+    "borderColor": 4294967295,
+    "pressedBorderColor": 4294967295,
+    "borderRadius": {
+     "topStart": 0.0,
+     "topEnd": 0.0,
+     "bottomEnd": 0.0,
+     "bottomStart": 40.0
+    },
+    "pressedBorderRadius": {
+     "topStart": 0.0,
+     "topEnd": 0.0,
+     "bottomEnd": 0.0,
+     "bottomStart": 40.0
+    }
+   }
+  },
+  {
+   "name": "end",
+   "uuid": "d8cd25b80d5d",
+   "animateSwap": false,
+   "commonStyle": false,
+   "lightStyle": {
+    "alpha": 1.0,
+    "pressedAlpha": 1.0,
+    "backgroundColor": 2147483648,
+    "pressedBackgroundColor": 3012069512,
+    "contentColor": 4294967295,
+    "pressedContentColor": 4294967295,
+    "borderWidth": 0,
+    "pressedBorderWidth": 0,
+    "borderColor": 4294967295,
+    "pressedBorderColor": 4294967295,
+    "borderRadius": {
+     "topStart": 0.0,
+     "topEnd": 40.0,
+     "bottomEnd": 40.0,
+     "bottomStart": 0.0
+    },
+    "pressedBorderRadius": {
+     "topStart": 0.0,
+     "topEnd": 40.0,
+     "bottomEnd": 40.0,
+     "bottomStart": 0.0
+    }
+   },
+   "darkStyle": {
+    "alpha": 1.0,
+    "pressedAlpha": 1.0,
+    "backgroundColor": 2147483648,
+    "pressedBackgroundColor": 3012069512,
+    "contentColor": 4294967295,
+    "pressedContentColor": 4294967295,
+    "borderWidth": 0,
+    "pressedBorderWidth": 0,
+    "borderColor": 4294967295,
+    "pressedBorderColor": 4294967295,
+    "borderRadius": {
+     "topStart": 0.0,
+     "topEnd": 40.0,
+     "bottomEnd": 40.0,
+     "bottomStart": 0.0
+    },
+    "pressedBorderRadius": {
+     "topStart": 0.0,
+     "topEnd": 40.0,
+     "bottomEnd": 40.0,
+     "bottomStart": 0.0
+    }
+   }
+  },
+  {
+   "name": "start",
+   "uuid": "ea3ab7bc621f",
+   "animateSwap": false,
+   "commonStyle": false,
+   "lightStyle": {
+    "alpha": 1.0,
+    "pressedAlpha": 1.0,
+    "backgroundColor": 2147483648,
+    "pressedBackgroundColor": 3012069512,
+    "contentColor": 4294967295,
+    "pressedContentColor": 4294967295,
+    "borderWidth": 0,
+    "pressedBorderWidth": 0,
+    "borderColor": 4294967295,
+    "pressedBorderColor": 4294967295,
+    "borderRadius": {
+     "topStart": 40.0,
+     "topEnd": 0.0,
+     "bottomEnd": 0.0,
+     "bottomStart": 40.0
+    },
+    "pressedBorderRadius": {
+     "topStart": 40.0,
+     "topEnd": 0.0,
+     "bottomEnd": 0.0,
+     "bottomStart": 40.0
+    }
+   },
+   "darkStyle": {
+    "alpha": 1.0,
+    "pressedAlpha": 1.0,
+    "backgroundColor": 2147483648,
+    "pressedBackgroundColor": 3012069512,
+    "contentColor": 4294967295,
+    "pressedContentColor": 4294967295,
+    "borderWidth": 0,
+    "pressedBorderWidth": 0,
+    "borderColor": 4294967295,
+    "pressedBorderColor": 4294967295,
+    "borderRadius": {
+     "topStart": 40.0,
+     "topEnd": 0.0,
+     "bottomEnd": 0.0,
+     "bottomStart": 40.0
+    },
+    "pressedBorderRadius": {
+     "topStart": 40.0,
+     "topEnd": 0.0,
+     "bottomEnd": 0.0,
+     "bottomStart": 40.0
+    }
+   }
+  },
+  {
+   "name": "rounded",
+   "uuid": "cac8c754ffa0",
+   "animateSwap": false,
+   "commonStyle": false,
+   "lightStyle": {
+    "alpha": 1.0,
+    "pressedAlpha": 1.0,
+    "backgroundColor": 2147483648,
+    "pressedBackgroundColor": 3012069512,
+    "contentColor": 4294967295,
+    "pressedContentColor": 4294967295,
+    "borderWidth": 0,
+    "pressedBorderWidth": 0,
+    "borderColor": 4294967295,
+    "pressedBorderColor": 4294967295,
+    "borderRadius": {
+     "topStart": 40.0,
+     "topEnd": 40.0,
+     "bottomEnd": 40.0,
+     "bottomStart": 40.0
+    },
+    "pressedBorderRadius": {
+     "topStart": 40.0,
+     "topEnd": 40.0,
+     "bottomEnd": 40.0,
+     "bottomStart": 40.0
+    }
+   },
+   "darkStyle": {
+    "alpha": 1.0,
+    "pressedAlpha": 1.0,
+    "backgroundColor": 2147483648,
+    "pressedBackgroundColor": 3012069512,
+    "contentColor": 4294967295,
+    "pressedContentColor": 4294967295,
+    "borderWidth": 0,
+    "pressedBorderWidth": 0,
+    "borderColor": 4294967295,
+    "pressedBorderColor": 4294967295,
+    "borderRadius": {
+     "topStart": 40.0,
+     "topEnd": 40.0,
+     "bottomEnd": 40.0,
+     "bottomStart": 40.0
+    },
+    "pressedBorderRadius": {
+     "topStart": 40.0,
+     "topEnd": 40.0,
+     "bottomEnd": 40.0,
+     "bottomStart": 40.0
+    }
+   }
+  },
+  {
+   "name": "default",
+   "uuid": "d1096cf91caa",
+   "animateSwap": false,
+   "commonStyle": false,
+   "lightStyle": {
+    "alpha": 1.0,
+    "pressedAlpha": 1.0,
+    "backgroundColor": 2147483648,
+    "pressedBackgroundColor": 3012069512,
+    "contentColor": 4294967295,
+    "pressedContentColor": 4294967295,
+    "borderWidth": 0,
+    "pressedBorderWidth": 0,
+    "borderColor": 4294967295,
+    "pressedBorderColor": 4294967295,
+    "borderRadius": {
+     "topStart": 0.0,
+     "topEnd": 0.0,
+     "bottomEnd": 0.0,
+     "bottomStart": 0.0
+    },
+    "pressedBorderRadius": {
+     "topStart": 0.0,
+     "topEnd": 0.0,
+     "bottomEnd": 0.0,
+     "bottomStart": 0.0
+    }
+   },
+   "darkStyle": {
+    "alpha": 1.0,
+    "pressedAlpha": 1.0,
+    "backgroundColor": 2147483648,
+    "pressedBackgroundColor": 3012069512,
+    "contentColor": 4294967295,
+    "pressedContentColor": 4294967295,
+    "borderWidth": 0,
+    "pressedBorderWidth": 0,
+    "borderColor": 4294967295,
+    "pressedBorderColor": 4294967295,
+    "borderRadius": {
+     "topStart": 0.0,
+     "topEnd": 0.0,
+     "bottomEnd": 0.0,
+     "bottomStart": 0.0
+    },
+    "pressedBorderRadius": {
+     "topStart": 0.0,
+     "topEnd": 0.0,
+     "bottomEnd": 0.0,
+     "bottomStart": 0.0
+    }
+   }
+  }
+ ],
+ "editorVersion": 12
+}
