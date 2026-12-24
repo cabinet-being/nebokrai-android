@@ -1,5 +1,7 @@
 package org.nebokrai.launcher.ui
 
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -14,10 +16,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -53,7 +53,7 @@ import org.nebokrai.launcher.auth.NebokraiSession
 /** The painted background with the left side and the bottom darkened for text. */
 @Composable
 fun NebokraiBackdrop(modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) {
-    Box(modifier.fillMaxSize().background(Nb.Bg)) {
+    BoxWithConstraints(modifier.fillMaxSize().background(Nb.Bg)) {
         Image(
             painter = painterResource(R.drawable.nebokrai_bg),
             contentDescription = null,
@@ -71,6 +71,8 @@ fun NebokraiBackdrop(modifier: Modifier = Modifier, content: @Composable BoxScop
                 Brush.verticalGradient(0.6f to Color.Transparent, 1f to Color(0xCC080A16)),
             ),
         )
+        // narrow windows: the text covers the whole width, not only the dark left side
+        if (maxWidth < 560.dp) Box(Modifier.fillMaxSize().background(Color(0x8C0B0E1E)))
         content()
     }
 }
@@ -83,9 +85,11 @@ fun LoginScreen(vm: NebokraiViewModel, onOpenLink: (String) -> Unit) {
     LaunchedEffect(Unit) { vm.loadGoogleAvailability() }
 
     NebokraiBackdrop {
-        Row(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = 28.dp, vertical = 14.dp)) {
+        BoxWithConstraints(Modifier.fillMaxSize().nbSafeArea().padding(horizontal = 28.dp, vertical = 14.dp)) {
+            // A phone on its side is too short for one column: the buttons would end up below the edge.
+            val twoColumns = maxWidth >= 520.dp && maxHeight < 480.dp && vm.loginView !is LoginView.GoogleWait
             Column(
-                Modifier.fillMaxHeight().weight(0.46f).widthIn(max = 400.dp),
+                Modifier.widthIn(max = if (twoColumns) 680.dp else 400.dp).fillMaxHeight(),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 Image(
@@ -95,15 +99,20 @@ fun LoginScreen(vm: NebokraiViewModel, onOpenLink: (String) -> Unit) {
                     alignment = Alignment.CenterStart,
                     modifier = Modifier.fillMaxWidth().height(46.dp),
                 )
+                val scroll = rememberScrollState()
+                // the message is under the button, so the button never moves; bring it into view if the panel scrolls
+                LaunchedEffect(vm.loginError) {
+                    if (vm.loginError != null) {
+                        withFrameNanos { }
+                        scroll.animateScrollTo(scroll.maxValue)
+                    }
+                }
                 GlassPanel(Modifier.fillMaxWidth().weight(1f, fill = false)) {
-                    Column(
-                        Modifier.verticalScroll(rememberScrollState()).imePadding().padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
-                    ) {
+                    Column(Modifier.verticalScroll(scroll).imePadding().padding(16.dp)) {
                         when (val v = vm.loginView) {
-                            LoginView.Form -> PasswordForm(vm, google == true, notice != null, onOpenLink, context)
+                            LoginView.Form -> PasswordForm(vm, twoColumns, google != false, google == true, notice != null, onOpenLink, context)
                             LoginView.GoogleWait -> GoogleWait(vm)
-                            is LoginView.Name -> NameForm(vm, v)
+                            is LoginView.Name -> NameForm(vm, twoColumns, v)
                         }
                     }
                 }
@@ -112,10 +121,26 @@ fun LoginScreen(vm: NebokraiViewModel, onOpenLink: (String) -> Unit) {
     }
 }
 
+/** [intro], [form] and [links] in one column, or the form to the right of the other two. */
+@Composable
+private fun FormLayout(twoColumns: Boolean, intro: @Composable () -> Unit, form: @Composable () -> Unit, links: @Composable () -> Unit) {
+    val gap = Arrangement.spacedBy(10.dp)
+    if (twoColumns) {
+        Row(horizontalArrangement = Arrangement.spacedBy(22.dp)) {
+            Column(Modifier.weight(1f), verticalArrangement = gap) { intro(); links() }
+            Column(Modifier.weight(1f), verticalArrangement = gap) { form() }
+        }
+    } else {
+        Column(verticalArrangement = gap) { intro(); form(); links() }
+    }
+}
+
 @Composable
 private fun PasswordForm(
     vm: NebokraiViewModel,
-    googleOn: Boolean,
+    twoColumns: Boolean,
+    showGoogle: Boolean,
+    googleReady: Boolean,
     expired: Boolean,
     onOpenLink: (String) -> Unit,
     context: android.content.Context,
@@ -123,33 +148,39 @@ private fun PasswordForm(
     var user by remember { mutableStateOf("") }
     var pass by remember { mutableStateOf("") }
 
-    Text(stringResource(R.string.nb_login_welcome), style = MaterialTheme.typography.titleLarge, color = Nb.Text)
-    if (expired) {
-        Text(stringResource(R.string.nb_err_session_expired), color = Nb.Gold, style = MaterialTheme.typography.bodySmall)
-    } else {
-        Text(stringResource(R.string.nb_login_hint), color = Nb.Text2, style = MaterialTheme.typography.bodySmall)
-    }
-    if (googleOn) {
-        NbSecondaryButton(
-            text = stringResource(R.string.nb_login_google),
-            onClick = { NebokraiSession.consumeNotice(); vm.startGoogle(context) },
-            enabled = !vm.loginBusy,
-            leading = { GoogleG() },
-        )
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            HorizontalDivider(Modifier.weight(1f), color = Nb.Line)
-            Text(stringResource(R.string.nb_login_or), color = Nb.Faint, style = MaterialTheme.typography.bodySmall)
-            HorizontalDivider(Modifier.weight(1f), color = Nb.Line)
-        }
-    }
-    NbField(user, { user = it.trim(); vm.clearLoginError() }, stringResource(R.string.nb_login_username), maxLength = 16, enabled = !vm.loginBusy)
-    NbField(pass, { pass = it; vm.clearLoginError() }, stringResource(R.string.nb_login_password), password = true, enabled = !vm.loginBusy)
-    NbError(vm.loginError)
-    NbPrimaryButton(stringResource(R.string.nb_login_submit), { NebokraiSession.consumeNotice(); vm.passwordLogin(user, pass) }, busy = vm.loginBusy)
-    NbLink(
-        stringResource(R.string.nb_login_register),
-        { onOpenLink(Nebokrai.SITE) },
-        Modifier.fillMaxWidth(),
+    FormLayout(
+        twoColumns,
+        intro = {
+            Text(stringResource(R.string.nb_login_welcome), style = MaterialTheme.typography.titleLarge, color = Nb.Text)
+            if (expired) {
+                Text(stringResource(R.string.nb_err_session_expired), color = Nb.Gold, style = MaterialTheme.typography.bodySmall, minLines = 2)
+            } else {
+                Text(stringResource(R.string.nb_login_hint), color = Nb.Text2, style = MaterialTheme.typography.bodySmall, minLines = 2)
+            }
+            // The button holds its place while we ask the server whether Google sign-in is on.
+            if (showGoogle) {
+                NbSecondaryButton(
+                    text = stringResource(R.string.nb_login_google),
+                    onClick = { NebokraiSession.consumeNotice(); vm.startGoogle(context) },
+                    enabled = googleReady && !vm.loginBusy,
+                    leading = { GoogleG() },
+                )
+                if (!twoColumns) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        HorizontalDivider(Modifier.weight(1f), color = Nb.Line)
+                        Text(stringResource(R.string.nb_login_or), color = Nb.Faint, style = MaterialTheme.typography.bodySmall)
+                        HorizontalDivider(Modifier.weight(1f), color = Nb.Line)
+                    }
+                }
+            }
+        },
+        form = {
+            NbField(user, { user = it.trim(); vm.clearLoginError() }, stringResource(R.string.nb_login_username), maxLength = 16, enabled = !vm.loginBusy)
+            NbField(pass, { pass = it; vm.clearLoginError() }, stringResource(R.string.nb_login_password), password = true, enabled = !vm.loginBusy)
+            NbPrimaryButton(stringResource(R.string.nb_login_submit), { NebokraiSession.consumeNotice(); vm.passwordLogin(user, pass) }, busy = vm.loginBusy)
+            NbError(vm.loginError)
+        },
+        links = { NbLink(stringResource(R.string.nb_login_register), { onOpenLink(Nebokrai.SITE) }, Modifier.fillMaxWidth()) },
     )
 }
 
@@ -164,30 +195,39 @@ private fun GoogleWait(vm: NebokraiViewModel) {
 }
 
 @Composable
-private fun NameForm(vm: NebokraiViewModel, v: LoginView.Name) {
+private fun NameForm(vm: NebokraiViewModel, twoColumns: Boolean, v: LoginView.Name) {
     var name by remember(v.ticket) { mutableStateOf(vm.nameSuggestion) }
     var pass by remember(v.ticket) { mutableStateOf("") }
-    Text(
-        stringResource(if (v.link) R.string.nb_link_title else R.string.nb_name_title),
-        style = MaterialTheme.typography.titleLarge, color = Nb.Text,
+    FormLayout(
+        twoColumns,
+        intro = {
+            Text(
+                stringResource(if (v.link) R.string.nb_link_title else R.string.nb_name_title),
+                style = MaterialTheme.typography.titleLarge, color = Nb.Text,
+            )
+            Text(
+                if (v.link) stringResource(R.string.nb_link_hint, v.email) else stringResource(R.string.nb_name_hint, v.email),
+                style = MaterialTheme.typography.bodySmall, color = Nb.Text2, minLines = 3,
+            )
+        },
+        form = {
+            NbField(
+                name, { name = it.trim(); vm.clearLoginError() }, stringResource(R.string.nb_login_username),
+                maxLength = 16, enabled = !vm.loginBusy,
+                supporting = if (!v.link) stringResource(R.string.nb_name_rule) else null,
+            )
+            if (v.link) NbField(pass, { pass = it; vm.clearLoginError() }, stringResource(R.string.nb_login_password), password = true, enabled = !vm.loginBusy)
+            NbPrimaryButton(
+                stringResource(if (v.link) R.string.nb_link_submit else R.string.nb_name_create),
+                { vm.completeGoogle(name, pass) }, busy = vm.loginBusy,
+            )
+            NbError(vm.loginError)
+        },
+        links = {
+            NbLink(stringResource(if (v.link) R.string.nb_back else R.string.nb_name_have_account), { vm.toggleLink() }, Modifier.fillMaxWidth())
+            NbLink(stringResource(R.string.nb_cancel), { vm.cancelGoogle() }, Modifier.fillMaxWidth())
+        },
     )
-    Text(
-        if (v.link) stringResource(R.string.nb_link_hint, v.email) else stringResource(R.string.nb_name_hint, v.email),
-        style = MaterialTheme.typography.bodySmall, color = Nb.Text2,
-    )
-    NbField(
-        name, { name = it.trim(); vm.clearLoginError() }, stringResource(R.string.nb_login_username),
-        maxLength = 16, enabled = !vm.loginBusy,
-        supporting = if (!v.link) stringResource(R.string.nb_name_rule) else null,
-    )
-    if (v.link) NbField(pass, { pass = it; vm.clearLoginError() }, stringResource(R.string.nb_login_password), password = true, enabled = !vm.loginBusy)
-    NbError(vm.loginError)
-    NbPrimaryButton(
-        stringResource(if (v.link) R.string.nb_link_submit else R.string.nb_name_create),
-        { vm.completeGoogle(name, pass) }, busy = vm.loginBusy,
-    )
-    NbLink(stringResource(if (v.link) R.string.nb_back else R.string.nb_name_have_account), { vm.toggleLink() }, Modifier.fillMaxWidth())
-    NbLink(stringResource(R.string.nb_cancel), { vm.cancelGoogle() }, Modifier.fillMaxWidth())
 }
 
 /** Google's multi-colour «G» (as its sign-in branding guidelines ask for on such buttons). */

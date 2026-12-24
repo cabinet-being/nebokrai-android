@@ -75,3 +75,24 @@ Then `VersionConfig`: isolation on, `renderer` = user choice (default MobileGlue
 - Our strings: `res/values{,-uk,-ru}/nebokrai_strings.xml`; uk for upstream strings: `values-uk/nebokrai_upstream_uk.xml`.
 - Upstream edits are marked `// NEBOKRAI:` (MainScreen start route + TopBar, GameLaunchFlow expiry, LauncherElements relogin,
   MainActivity, AboutInfoScreen, SettingsScreen, NestedNavKey/NormalNavKey, manifest, themes).
+
+## Self-update
+- The launcher checks `GET {SITE}/downloads/nebokrai-android.json` once per process (home screen) and shows a banner when
+  `versionCode` is above the running app's `BuildConfig.VERSION_CODE`:
+  `{"versionCode":4,"versionName":"1.0.3","url":"https://nebokrai.org/downloads/nebokrai-android.apk","sha256":"<64 hex>","size":123456789,"notes":{"uk":"…","en":"…","ru":"…"}}`
+  (`url` may be relative to SITE; unknown fields are ignored; an invalid file is treated as "no update").
+- Test channel: a long press on the version line in settings switches to `nebokrai-android-test.json` (kept in SharedPreferences
+  `nebokrai_update`, toast tells the state). The same screen has a «Check for updates» button.
+- «Update» downloads to `cacheDir/update/nebokrai-<versionCode>.apk` (`.part` while loading, SHA-256 checked while streaming,
+  a finished matching file is reused), then opens the system installer through the FileProvider `${applicationId}.provider`.
+  Without «install unknown apps» (`REQUEST_INSTALL_PACKAGES` in the manifest) a dialog sends the user to the system screen; on
+  return (ON_RESUME) the install continues. The APK must be signed with the same key as the installed one.
+- Code: `org/nebokrai/launcher/update/` (`UpdateInfo.kt` pure + `UpdateJsonTest`, `SelfUpdater.kt`, `UpdatePrefs.kt`),
+  state in `NebokraiViewModel` (`UpdateState`), UI `ui/UpdateBanner.kt`, `HomeScreen`, `NebokraiSettingsScreen`.
+
+## Touch layout
+- `assets/nebokrai_layout.json`: upstream's default layout plus buttons for Cobblemon, the PDA, backpack and specializations.
+  Generated: `python3 branding/controls/gen_layout.py ZalithLauncher/src/main/assets/default_layout.json
+  ZalithLauncher/src/main/assets/nebokrai_layout.json`. Buttons send the default PC keys, so change it when a mod's key changes.
+- `org/nebokrai/launcher/controls/NebokraiControls.kt` installs it as `control_layouts/nebokrai.json` and selects it unless the
+  player has a layout of their own. Later versions replace it only while the player has not edited it.

@@ -1,5 +1,12 @@
 package org.nebokrai.launcher.ui
 
+import androidx.compose.ui.unit.min
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -11,10 +18,8 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.AlertDialog
@@ -25,6 +30,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -43,6 +53,7 @@ import androidx.compose.ui.unit.sp
 import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.game.account.Account
 import com.movtery.zalithlauncher.viewmodel.EventViewModel
+import org.nebokrai.launcher.update.SelfUpdater
 
 @Composable
 fun HomeScreen(
@@ -54,44 +65,106 @@ fun HomeScreen(
     val context = LocalContext.current
     val state = vm.playState
 
+    // NEBOKRAI: self-update: one check per process, and carry on after the "install unknown apps" screen
+    LaunchedEffect(Unit) { vm.checkForUpdate(context) }
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_RESUME) vm.onResume(context) }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
+    val working = state is PlayState.Working
+    val header: @Composable (Modifier) -> Unit = { chip ->
+        AccountChip(account.username, chip, enabled = !working, onLogout = { vm.signOut() })
+        IconButton(onClick = onSettings, enabled = !working) {
+            Icon(painterResource(R.drawable.ic_settings_filled), stringResource(R.string.nb_settings_title), tint = Nb.Text)
+        }
+    }
+    val play: @Composable () -> Unit = {
+        PlayButton(state, onClick = {
+            if (state is PlayState.Idle || state is PlayState.Failed) vm.play(context, events)
+        })
+        PlayDetails(state, onCancel = { vm.cancelPlay() })
+    }
+    val banner: @Composable (Modifier) -> Unit = { modifier ->
+        UpdateBanner(
+            state = vm.updateState,
+            dismissed = vm.updateDismissed,
+            enabled = !working,
+            onUpdate = { vm.startUpdate(context) },
+            onInstall = { vm.installAgain(context) },
+            onCancel = { vm.cancelUpdateDownload() },
+            onDismiss = { vm.dismissUpdate() },
+            modifier = modifier,
+        )
+    }
+
+    // Every state of the play button and of the banner has its own place, so nothing moves or overlaps when they change.
     NebokraiBackdrop {
-        Row(
-            Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            AccountChip(account.username, enabled = state !is PlayState.Working, onLogout = { vm.signOut() })
-            IconButton(onClick = onSettings, enabled = state !is PlayState.Working) {
-                Icon(painterResource(R.drawable.ic_settings_filled), stringResource(R.string.nb_settings_title), tint = Nb.Text)
+        BoxWithConstraints(Modifier.fillMaxSize().nbSafeArea()) {
+            val narrow = maxWidth < 560.dp
+            val tall = maxHeight >= 440.dp
+            val side = if (narrow) 16.dp else 36.dp
+            val playWidth = min(360.dp, (maxWidth - side - 32.dp) * 0.53f)
+            Column(Modifier.fillMaxSize()) {
+                Row(
+                    Modifier.fillMaxWidth().padding(start = side, end = 12.dp, top = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.End),
+                ) {
+                    if (!narrow && !tall) {
+                        Logo(Modifier.weight(1f).height(46.dp))
+                        header(Modifier.widthIn(max = this@BoxWithConstraints.maxWidth * 0.44f))
+                    } else {
+                        header(Modifier.weight(1f, fill = false))
+                    }
+                }
+                if (narrow) {
+                    Column(
+                        Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = side, vertical = 8.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        Column(Modifier.widthIn(max = 420.dp)) {
+                            Logo(Modifier.fillMaxWidth().height(46.dp))
+                            Spacer(Modifier.height(14.dp))
+                            play()
+                            // under the button, so the button is where it always is
+                            banner(Modifier.fillMaxWidth().padding(top = 14.dp))
+                        }
+                    }
+                } else {
+                    Row(Modifier.weight(1f).fillMaxWidth().padding(start = side, end = 16.dp)) {
+                        Column(Modifier.width(playWidth).fillMaxHeight()) {
+                            // tall screens: the block sits at a fixed share of the height, never centred by its content
+                            Spacer(Modifier.height(if (tall) this@BoxWithConstraints.maxHeight * 0.18f else 14.dp))
+                            if (tall) {
+                                Logo(Modifier.fillMaxWidth().height(54.dp))
+                                Spacer(Modifier.height(28.dp))
+                            }
+                            play()
+                        }
+                        Spacer(Modifier.width(16.dp))
+                        Box(Modifier.weight(1f).fillMaxHeight().padding(vertical = 8.dp), contentAlignment = Alignment.BottomEnd) {
+                            banner(Modifier.widthIn(max = 300.dp))
+                        }
+                    }
+                }
+                Text(
+                    stringResource(R.string.nebokrai_unofficial),
+                    color = Nb.Text2.copy(alpha = 0.85f),
+                    style = MaterialTheme.typography.labelSmall,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 6.dp),
+                )
             }
         }
+    }
 
-        Column(
-            Modifier.align(Alignment.CenterStart).fillMaxHeight().padding(start = 36.dp).widthIn(max = 360.dp).statusBarsPadding().navigationBarsPadding()
-                .padding(vertical = 28.dp),
-            verticalArrangement = Arrangement.Center,
-        ) {
-            Image(
-                painter = painterResource(R.drawable.nebokrai_logo),
-                contentDescription = null,
-                contentScale = ContentScale.Fit,
-                alignment = Alignment.CenterStart,
-                modifier = Modifier.fillMaxWidth().height(54.dp),
-            )
-            Box(Modifier.height(28.dp))
-            PlayButton(state, onClick = {
-                if (state is PlayState.Idle || state is PlayState.Failed) vm.play(context, events)
-            })
-            Box(Modifier.height(10.dp))
-            PlayDetails(state, onCancel = { vm.cancelPlay() })
-        }
-
-        Text(
-            stringResource(R.string.nebokrai_unofficial),
-            color = Nb.Text2.copy(alpha = 0.85f),
-            style = MaterialTheme.typography.labelSmall,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 6.dp, start = 16.dp, end = 16.dp),
+    if (vm.updateState is UpdateState.NeedPermission) {
+        UpdatePermissionDialog(
+            onOpenSettings = { context.startActivity(SelfUpdater.permissionIntent(context)) },
+            onCancel = { vm.declinePermission() },
         )
     }
 
@@ -114,18 +187,30 @@ fun HomeScreen(
 }
 
 @Composable
-private fun AccountChip(name: String, enabled: Boolean, onLogout: () -> Unit) {
+private fun Logo(modifier: Modifier) {
+    Image(
+        painter = painterResource(R.drawable.nebokrai_logo),
+        contentDescription = null,
+        contentScale = ContentScale.Fit,
+        alignment = Alignment.CenterStart,
+        modifier = modifier,
+    )
+}
+
+@Composable
+private fun AccountChip(name: String, modifier: Modifier, enabled: Boolean, onLogout: () -> Unit) {
     Row(
-        Modifier.clip(CircleShape).background(Nb.GlassBottom).padding(start = 5.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
+        modifier.clip(CircleShape).background(Nb.GlassBottom).padding(start = 5.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Box(Modifier.size(30.dp).clip(CircleShape).background(Nb.Red), contentAlignment = Alignment.Center) {
             Text(name.take(1).uppercase(), color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
         }
-        Text(name, color = Nb.Text, style = MaterialTheme.typography.titleSmall, maxLines = 1)
+        Text(name, color = Nb.Text, style = MaterialTheme.typography.titleSmall, maxLines = 1,
+            overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
         TextButton(onClick = onLogout, enabled = enabled) {
-            Text(stringResource(R.string.nb_home_logout), color = Nb.Sky, style = MaterialTheme.typography.labelMedium)
+            Text(stringResource(R.string.nb_home_logout), color = Nb.Sky, style = MaterialTheme.typography.labelMedium, maxLines = 1, softWrap = false)
         }
     }
 }
@@ -138,10 +223,8 @@ private fun PlayButton(state: PlayState, onClick: () -> Unit) {
         working == null -> stringResource(R.string.nb_play)
         working.stage == PlayStage.MANIFEST -> stringResource(R.string.nb_btn_manifest)
         working.stage == PlayStage.CHECKING -> stringResource(R.string.nb_btn_checking)
-        working.stage == PlayStage.DOWNLOAD ->
-            stringResource(R.string.nb_btn_download) + (working.fraction?.let { " ${(it * 100).toInt()}%" } ?: "")
-        working.stage == PlayStage.INSTALL ->
-            stringResource(R.string.nb_btn_install) + (working.fraction?.let { " ${(it * 100).toInt()}%" } ?: "")
+        working.stage == PlayStage.DOWNLOAD -> stringResource(R.string.nb_btn_download)
+        working.stage == PlayStage.INSTALL -> stringResource(R.string.nb_btn_install)
         else -> stringResource(R.string.nb_btn_launch)
     }
     val shape = CircleShape
@@ -159,21 +242,33 @@ private fun PlayButton(state: PlayState, onClick: () -> Unit) {
         if (f != null) {
             Box(Modifier.align(Alignment.CenterStart).fillMaxHeight().fillMaxWidth(f.coerceIn(0f, 1f)).background(Nb.Red))
         }
-        Text(
-            label,
-            color = Color.White,
-            fontFamily = Nb.Display,
-            fontWeight = FontWeight.ExtraBold,
-            fontSize = if (enabled) 26.sp else 18.sp,
-            maxLines = 1,
-        )
+        if (working == null) {
+            ButtonText(label, if (enabled) 26 else 18)
+        } else {
+            // the label stays put while the percentage next to it grows
+            Row(Modifier.fillMaxWidth().padding(horizontal = 22.dp), verticalAlignment = Alignment.CenterVertically) {
+                ButtonText(label, 17, Modifier.weight(1f))
+                if (f != null) ButtonText("${(f.coerceIn(0f, 1f) * 100).toInt()}%", 17)
+            }
+        }
     }
 }
 
+/** Text inside the fixed-height button: a large system font may enlarge it only a little, or it would be cut. */
+@Composable
+private fun ButtonText(text: String, size: Int, modifier: Modifier = Modifier) {
+    val scale = LocalDensity.current.fontScale
+    Text(
+        text, modifier = modifier, color = Color.White, fontFamily = Nb.Display, fontWeight = FontWeight.ExtraBold,
+        fontSize = (size * scale.coerceAtMost(1.1f) / scale).sp, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis,
+    )
+}
+
+/** Under the button: the bar with «Cancel» at a fixed place, then the lines of text, which only ever grow downwards. */
 @Composable
 private fun PlayDetails(state: PlayState, onCancel: () -> Unit) {
     when (state) {
-        is PlayState.Working -> Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        is PlayState.Working -> Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             val text = when (state.stage) {
                 PlayStage.MANIFEST -> null
                 PlayStage.CHECKING -> stringResource(R.string.nb_progress_checking, state.doneFiles, state.totalFiles)
@@ -185,22 +280,21 @@ private fun PlayDetails(state: PlayState, onCancel: () -> Unit) {
                 PlayStage.INSTALL -> stringResource(R.string.nb_progress_install)
                 PlayStage.LAUNCH -> stringResource(R.string.nb_progress_launch)
             }
-            if (text != null && state.details == null) Text(text, color = Nb.Text2, style = MaterialTheme.typography.bodySmall, maxLines = 2)
-            state.details?.let { WorkDetailsLines(state, it, fallback = text) }
-            if (state.stage != PlayStage.LAUNCH) {
+            Row(Modifier.fillMaxWidth().height(44.dp), verticalAlignment = Alignment.CenterVertically) {
+                val bar = Modifier.weight(1f).height(4.dp).clip(CircleShape)
                 if (state.fraction != null) {
                     LinearProgressIndicator(
-                        progress = { state.fraction.coerceIn(0f, 1f) },
-                        modifier = Modifier.fillMaxWidth().height(4.dp).clip(CircleShape),
-                        color = Nb.Sky, trackColor = Nb.Line,
+                        progress = { state.fraction.coerceIn(0f, 1f) }, modifier = bar, color = Nb.Sky, trackColor = Nb.Line,
                     )
                 } else {
-                    LinearProgressIndicator(Modifier.fillMaxWidth().height(4.dp).clip(CircleShape), color = Nb.Sky, trackColor = Nb.Line)
+                    LinearProgressIndicator(bar, color = Nb.Sky, trackColor = Nb.Line)
                 }
-                NbLink(stringResource(R.string.nb_cancel), onCancel)
+                if (state.stage != PlayStage.LAUNCH) NbLink(stringResource(R.string.nb_cancel), onCancel)
             }
+            if (text != null && state.details == null) Text(text, color = Nb.Text2, style = MaterialTheme.typography.bodySmall, maxLines = 2)
+            state.details?.let { WorkDetailsLines(state, it, fallback = text) }
         }
-        is PlayState.Failed -> Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        is PlayState.Failed -> Column(Modifier.padding(top = 10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
                 stringResource(if (state.code == "pack") R.string.nb_err_pack else R.string.nb_err_install),
                 color = Nb.Error, style = MaterialTheme.typography.bodySmall,

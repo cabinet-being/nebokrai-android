@@ -32,6 +32,12 @@ import org.nebokrai.launcher.pack.PackException
 import com.movtery.zalithlauncher.keepalive.TaskKeepAlive
 import org.nebokrai.launcher.pack.PackStage
 import org.nebokrai.launcher.pack.PackSync
+import org.nebokrai.launcher.update.SelfUpdater
+import org.nebokrai.launcher.update.UpdateException
+import org.nebokrai.launcher.update.UpdateInfo
+import org.nebokrai.launcher.update.UpdatePrefs
+import org.nebokrai.launcher.update.isNewer
+import java.io.File
 
 /** Set from MainActivity: true while the upstream launch flow or one of its dialogs is on screen. */
 object NebokraiLaunch {
@@ -76,6 +82,22 @@ data class WorkDetails(
     /** Seconds without any change once above the threshold, else null. */
     val stalledSec: Int? = null,
 )
+
+/** Self-update of the launcher APK, shown as a banner on the home screen. */
+sealed interface UpdateState {
+    data object None : UpdateState
+    data class Available(val info: UpdateInfo) : UpdateState
+    data class Downloading(val info: UpdateInfo, val done: Long, val total: Long) : UpdateState
+    /** The APK is downloaded but Android does not let us install packages yet. */
+    data class NeedPermission(val info: UpdateInfo, val file: File) : UpdateState
+    /** The system installer was opened; if the user comes back (or cancels) they can open it again. */
+    data class Ready(val info: UpdateInfo, val file: File) : UpdateState
+    /** [reason]: `download`, `checksum` or `install`. */
+    data class Failed(val info: UpdateInfo, val reason: String) : UpdateState
+}
+
+/** Result of the manual «check for updates» button in settings. */
+enum class ManualCheck { IDLE, CHECKING, UP_TO_DATE, UNREACHABLE, FOUND }
 
 sealed interface LoginView {
     data object Form : LoginView
@@ -362,6 +384,152 @@ class NebokraiViewModel : ViewModel() {
 
     private fun isMetered(context: Context): Boolean =
         (context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager)?.isActiveNetworkMetered == true
+
+    // ---- self-update ----
+    var updateState by mutableStateOf<UpdateState>(UpdateState.None)
+        private set
+    /** The banner is hidden for this session (a running download still shows). */
+    var updateDismissed by mutableStateOf(false)
+        private set
+    var manualCheck by mutableStateOf(ManualCheck.IDLE)
+        private set
+    private var updateChecked = false
+    private var updateJob: Job? = null
+
+    val updatesBusy: Boolean get() = isWorking || updateState is UpdateState.Downloading
+
+    /** Once per process (and again after the test channel was switched); silent when offline. */
+    fun checkForUpdate(context: Context) {
+        if (updateChecked) return
+        updateChecked = true
+        val app = context.applicationContext
+        viewModelScope.launch { runCatching { lookForUpdate(app) } }
+    }
+
+    /** @return the newer version found, null if there is none or the server is unreachable. */
+    private suspend fun lookForUpdate(app: Context): UpdateInfo? {
+        val info = SelfUpdater.fetch(UpdatePrefs.isTestChannel(app)) ?: return null
+        if (!isNewer(info, SelfUpdater.currentVersionCode)) return null
+        if (updateState is UpdateState.None || updateState is UpdateState.Available) {
+            updateState = UpdateState.Available(info)
+        }
+        return info
+    }
+
+    /** Settings button: always asks the server, un-hides the banner if something is found. */
+    fun checkUpdateNow(context: Context) {
+        if (manualCheck == ManualCheck.CHECKING) return
+        val app = context.applicationContext
+        updateChecked = true
+        manualCheck = ManualCheck.CHECKING
+        viewModelScope.launch {
+            val reachable = SelfUpdater.fetch(UpdatePrefs.isTestChannel(app))
+            manualCheck = when {
+                reachable == null -> ManualCheck.UNREACHABLE
+                isNewer(reachable, SelfUpdater.currentVersionCode) -> {
+                    lookForUpdate(app)
+                    updateDismissed = false
+                    ManualCheck.FOUND
+                }
+                else -> ManualCheck.UP_TO_DATE
+            }
+        }
+    }
+
+    fun clearManualCheck() {
+        if (manualCheck != ManualCheck.CHECKING) manualCheck = ManualCheck.IDLE
+    }
+
+    fun testChannel(context: Context): Boolean = UpdatePrefs.isTestChannel(context)
+
+    /** Hidden switch: the other channel is read on the next home visit. */
+    fun toggleTestChannel(context: Context): Boolean {
+        val on = !UpdatePrefs.isTestChannel(context)
+        UpdatePrefs.setTestChannel(context, on)
+        updateJob?.cancel()
+        updateState = UpdateState.None
+        updateDismissed = false
+        updateChecked = false
+        manualCheck = ManualCheck.IDLE
+        return on
+    }
+
+    fun dismissUpdate() {
+        updateDismissed = true
+    }
+
+    /** Download (or reuse the file already in the cache) and open the installer. */
+    fun startUpdate(context: Context) {
+        if (updatesBusy) return
+        val info = when (val s = updateState) {
+            is UpdateState.Available -> s.info
+            is UpdateState.Failed -> s.info
+            is UpdateState.Ready -> s.info
+            is UpdateState.NeedPermission -> s.info
+            else -> return
+        }
+        val app = context.applicationContext
+        updateJob = viewModelScope.launch {
+            updateState = UpdateState.Downloading(info, 0, info.size)
+            try {
+                val file = SelfUpdater.download(app, info) { done, total ->
+                    updateState = UpdateState.Downloading(info, done, total)
+                }
+                installOrAsk(app, info, file)
+            } catch (e: CancellationException) {
+                updateState = UpdateState.Available(info)
+                throw e
+            } catch (e: UpdateException) {
+                Logger.error("Nebokrai", "Update download failed", e)
+                updateState = UpdateState.Failed(info, if (e.checksum) "checksum" else "download")
+            } catch (e: Exception) {
+                Logger.error("Nebokrai", "Update failed", e)
+                updateState = UpdateState.Failed(info, "download")
+            }
+        }
+    }
+
+    fun cancelUpdateDownload() {
+        updateJob?.cancel()
+    }
+
+    /** «Install» after the installer was left: no new download. */
+    fun installAgain(context: Context) {
+        if (isWorking) return
+        val s = updateState
+        val (info, file) = when (s) {
+            is UpdateState.Ready -> s.info to s.file
+            is UpdateState.NeedPermission -> s.info to s.file
+            else -> return
+        }
+        installOrAsk(context.applicationContext, info, file)
+    }
+
+    private fun installOrAsk(app: Context, info: UpdateInfo, file: File) {
+        if (!SelfUpdater.canInstall(app)) {
+            updateState = UpdateState.NeedPermission(info, file)
+            return
+        }
+        updateState = try {
+            SelfUpdater.install(app, file)
+            UpdateState.Ready(info, file)
+        } catch (e: Exception) {
+            Logger.error("Nebokrai", "Cannot open the installer", e)
+            UpdateState.Failed(info, "install")
+        }
+    }
+
+    /** The user declined the permission dialog. */
+    fun declinePermission() {
+        (updateState as? UpdateState.NeedPermission)?.let { updateState = UpdateState.Ready(it.info, it.file) }
+    }
+
+    /** Back from the system settings screen: carry on if the permission was granted. */
+    fun onResume(context: Context) {
+        if (updateState is UpdateState.NeedPermission && !isWorking && SelfUpdater.canInstall(context)) {
+            installAgain(context)
+        }
+    }
 
     companion object {
         val NAME_RE = Regex("^[A-Za-z0-9_]{3,16}$")

@@ -1,0 +1,1683 @@
+{
+ "info": {
+  "name": {
+   "default": "Nebokrai",
+   "matchQueue": [
+    {
+     "language_tag": "uk",
+     "value": "Небокрай"
+    },
+    {
+     "language_tag": "ru",
+     "value": "Небокрай"
+    }
+   ]
+  },
+  "author": {
+   "default": "MovTery",
+   "matchQueue": [
+    {
+     "language_tag": "zh",
+     "value": "墨北Mov"
+    }
+   ]
+  },
+  "description": {
+   "default": "",
+   "matchQueue": []
+  },
+  "versionCode": 1,
+  "versionName": "1.0"
+ },
+ "layers": [
+  {
+   "name": "gui",
+   "uuid": "6df122c8cbf3",
+   "hide": false,
+   "visibilityType": "always",
+   "normalButtons": [
+    {
+     "text": {
+      "default": "GUI",
+      "matchQueue": []
+     },
+     "uuid": "166b980299c8420ab8",
+     "position": {
+      "x": 10000,
+      "y": 0
+     },
+     "buttonSize": {
+      "type": "percentage",
+      "widthDp": 50.0,
+      "heightDp": 50.0,
+      "widthPercentage": 1050,
+      "heightPercentage": 1000,
+      "widthReference": "screen_width",
+      "heightReference": "screen_height"
+     },
+     "buttonStyle": "cac8c754ffa0",
+     "visibilityType": "always",
+     "clickEvents": [
+      {
+       "type": "switch_layer",
+       "key": "b7859a69d0d3"
+      },
+      {
+       "type": "switch_layer",
+       "key": "9cad88ccdb1c"
+      },
+      {
+       "type": "switch_layer",
+       "key": "81548d8b5adb"
+      },
+      {
+       "type": "switch_layer",
+       "key": "befebb63d5bf"
+      },
+      {
+       "type": "switch_layer",
+       "key": "049cd3fa7ba3"
+      },
+      {
+       "type": "switch_layer",
+       "key": "6043b1a7def2"
+      },
+      {
+       "type": "switch_layer",
+       "key": "ef2937057c90"
+      }
+     ],
+     "isSwipple": false,
+     "isPenetrable": false,
+     "isToggleable": false
+    }
+   ]
+  },
+  {
+   "name": "tab",
+   "uuid": "b7859a69d0d3",
+   "hide": false,
+   "visibilityType": "always",
+   "normalButtons": [
+    {
+     "text": {
+      "default": "Esc",
+      "matchQueue": []
+     },
+     "uuid": "9f74414211ff444684",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "buttonSize": {
+      "type": "percentage",
+      "widthDp": 50.0,
+      "heightDp": 50.0,
+      "widthPercentage": 1030,
+      "heightPercentage": 1080,
+      "widthReference": "screen_width",
+      "heightReference": "screen_height"
+     },
+     "buttonStyle": "43f4fb63f80a",
+     "visibilityType": "always",
+     "clickEvents": [
+      {
+       "type": "key",
+       "key": "GLFW_KEY_ESCAPE"
+      }
+     ],
+     "isSwipple": false,
+     "isPenetrable": false,
+     "isToggleable": false
+    },
+    {
+     "text": {
+      "default": "E",
+      "matchQueue": []
+     },
+     "uuid": "9743e67ed3be4b8bbd",
+     "position": {
+      "x": 8900,
+      "y": 10000
+     },
+     "buttonSize": {
+      "type": "percentage",
+      "widthDp": 50.0,
+      "heightDp": 50.0,
+      "widthPercentage": 1200,
+      "heightPercentage": 1200,
+      "widthReference": "screen_height",
+      "heightReference": "screen_height"
+     },
+     "buttonStyle": "cac8c754ffa0",
+     "visibilityType": "always",
+     "clickEvents": [
+      {
+       "type": "key",
+       "key": "GLFW_KEY_E"
+      }
+     ],
+     "isSwipple": false,
+     "isPenetrable": false,
+     "isToggleable": false
+    },
+    {
+     "text": {
+      "default": "F3",
+      "matchQueue": []
+     },
+     "uuid": "8d52b73e45504bc291",
+     "position": {
+      "x": 1171,
+      "y": 0
+     },
+     "buttonSize": {
+      "type": "percentage",
+      "widthDp": 50.0,
+      "heightDp": 50.0,
+      "widthPercentage": 1030,
+      "heightPercentage": 1080,
+      "widthReference": "screen_width",
+      "heightReference": "screen_height"
+     },
+     "buttonStyle": "d1096cf91caa",
+     "visibilityType": "always",
+     "clickEvents": [
+      {
+       "type": "key",
+       "key": "GLFW_KEY_F3"
+      }
+     ],
+     "isSwipple": false,
+     "isPenetrable": false,
+     "isToggleable": false
+    },
+    {
+     "text": {
+      "default": "F5",
+      "matchQueue": []
+     },
+     "uuid": "cdc5a1325c034b96ae",
+     "position": {
+      "x": 2341,
+      "y": 0
+     },
+     "buttonSize": {
+      "type": "percentage",
+      "widthDp": 50.0,
+      "heightDp": 50.0,
+      "widthPercentage": 1030,
+      "heightPercentage": 1080,
+      "widthReference": "screen_width",
+      "heightReference": "screen_height"
+     },
+     "buttonStyle": "21b054786830",
+     "visibilityType": "always",
+     "clickEvents": [
+      {
+       "type": "key",
+       "key": "GLFW_KEY_F5"
+      }
+     ],
+     "isSwipple": false,
+     "isPenetrable": false,
+     "isToggleable": false
+    },
+    {
+     "text": {
+      "default": "Tab",
+      "matchQueue": []
+     },
+     "uuid": "fd8053d877dd412fbe",
+     "position": {
+      "x": 0,
+      "y": 1233
+     },
+     "buttonSize": {
+      "type": "percentage",
+      "widthDp": 50.0,
+      "heightDp": 50.0,
+      "widthPercentage": 1030,
+      "heightPercentage": 1080,
+      "widthReference": "screen_width",
+      "heightReference": "screen_height"
+     },
+     "buttonStyle": "a5824dc0029d",
+     "visibilityType": "always",
+     "clickEvents": [
+      {
+       "type": "key",
+       "key": "GLFW_KEY_TAB"
+      }
+     ],
+     "isSwipple": false,
+     "isPenetrable": false,
+     "isToggleable": false
+    },
+    {
+     "text": {
+      "default": "Chat",
+      "matchQueue": [
+       {
+        "language_tag": "uk",
+        "value": "Чат"
+       },
+       {
+        "language_tag": "ru",
+        "value": "Чат"
+       }
+      ]
+     },
+     "uuid": "eb95c5df997842539a",
+     "position": {
+      "x": 1171,
+      "y": 1233
+     },
+     "buttonSize": {
+      "type": "percentage",
+      "widthDp": 50.0,
+      "heightDp": 50.0,
+      "widthPercentage": 1030,
+      "heightPercentage": 1080,
+      "widthReference": "screen_width",
+      "heightReference": "screen_height"
+     },
+     "buttonStyle": "d1096cf91caa",
+     "visibilityType": "always",
+     "clickEvents": [
+      {
+       "type": "key",
+       "key": "GLFW_KEY_T"
+      }
+     ],
+     "isSwipple": false,
+     "isPenetrable": false,
+     "isToggleable": false
+    },
+    {
+     "text": {
+      "default": "Keyboard",
+      "matchQueue": [
+       {
+        "language_tag": "uk",
+        "value": "Клавіатура"
+       },
+       {
+        "language_tag": "ru",
+        "value": "Клавиатура"
+       }
+      ]
+     },
+     "uuid": "bd02bca5cd894f0da5",
+     "position": {
+      "x": 2341,
+      "y": 1233
+     },
+     "buttonSize": {
+      "type": "percentage",
+      "widthDp": 50.0,
+      "heightDp": 50.0,
+      "widthPercentage": 1030,
+      "heightPercentage": 1080,
+      "widthReference": "screen_width",
+      "heightReference": "screen_height"
+     },
+     "buttonStyle": "0fa337d97f90",
+     "visibilityType": "always",
+     "clickEvents": [
+      {
+       "type": "launcher_event",
+       "key": "launcher.event.switch_ime"
+      }
+     ],
+     "isSwipple": false,
+     "isPenetrable": false,
+     "isToggleable": false
+    }
+   ]
+  },
+  {
+   "name": "control",
+   "uuid": "9cad88ccdb1c",
+   "hide": false,
+   "visibilityType": "in_game",
+   "normalButtons": [
+    {
+     "text": {
+      "default": "Ctrl",
+      "matchQueue": []
+     },
+     "uuid": "7cbfd1caa467471fb4",
+     "position": {
+      "x": 850,
+      "y": 3094
+     },
+     "buttonSize": {
+      "type": "percentage",
+      "widthDp": 50.0,
+      "heightDp": 50.0,
+      "widthPercentage": 1180,
+      "heightPercentage": 1080,
+      "widthReference": "screen_width",
+      "heightReference": "screen_height"
+     },
+     "buttonStyle": "ea3ab7bc621f",
+     "visibilityType": "always",
+     "clickEvents": [
+      {
+       "type": "key",
+       "key": "GLFW_KEY_LEFT_CONTROL"
+      }
+     ],
+     "isSwipple": false,
+     "isPenetrable": false,
+     "isToggleable": false
+    },
+    {
+     "text": {
+      "default": "Alt",
+      "matchQueue": []
+     },
+     "uuid": "2aee05995e024ae4a5",
+     "position": {
+      "x": 2211,
+      "y": 3094
+     },
+     "buttonSize": {
+      "type": "percentage",
+      "widthDp": 50.0,
+      "heightDp": 50.0,
+      "widthPercentage": 1180,
+      "heightPercentage": 1080,
+      "widthReference": "screen_width",
+      "heightReference": "screen_height"
+     },
+     "buttonStyle": "d8cd25b80d5d",
+     "visibilityType": "always",
+     "clickEvents": [
+      {
+       "type": "key",
+       "key": "GLFW_KEY_LEFT_ALT"
+      }
+     ],
+     "isSwipple": false,
+     "isPenetrable": false,
+     "isToggleable": false
+    }
+   ]
+  },
+  {
+   "name": "layer2",
+   "uuid": "81548d8b5adb",
+   "hide": false,
+   "visibilityType": "always",
+   "normalButtons": [
+    {
+     "text": {
+      "default": "Attack",
+      "matchQueue": [
+       {
+        "language_tag": "uk",
+        "value": "Удар"
+       },
+       {
+        "language_tag": "ru",
+        "value": "Удар"
+       }
+      ]
+     },
+     "uuid": "90dd63546ff14a92be",
+     "position": {
+      "x": 7624,
+      "y": 5510
+     },
+     "buttonSize": {
+      "type": "percentage",
+      "widthDp": 50.0,
+      "heightDp": 50.0,
+      "widthPercentage": 950,
+      "heightPercentage": 1380,
+      "widthReference": "screen_width",
+      "heightReference": "screen_height"
+     },
+     "buttonStyle": "43f4fb63f80a",
+     "visibilityType": "always",
+     "clickEvents": [
+      {
+       "type": "launcher_event",
+       "key": "GLFW_MOUSE_BUTTON_LEFT"
+      }
+     ],
+     "isSwipple": false,
+     "isPenetrable": true,
+     "isToggleable": false
+    },
+    {
+     "text": {
+      "default": "Use",
+      "matchQueue": [
+       {
+        "language_tag": "uk",
+        "value": "Дія"
+       },
+       {
+        "language_tag": "ru",
+        "value": "Действие"
+       }
+      ]
+     },
+     "uuid": "96e156843d754adda4",
+     "position": {
+      "x": 8696,
+      "y": 5510
+     },
+     "buttonSize": {
+      "type": "percentage",
+      "widthDp": 50.0,
+      "heightDp": 50.0,
+      "widthPercentage": 950,
+      "heightPercentage": 1380,
+      "widthReference": "screen_width",
+      "heightReference": "screen_height"
+     },
+     "buttonStyle": "21b054786830",
+     "visibilityType": "always",
+     "clickEvents": [
+      {
+       "type": "launcher_event",
+       "key": "GLFW_MOUSE_BUTTON_RIGHT"
+      }
+     ],
+     "isSwipple": false,
+     "isPenetrable": true,
+     "isToggleable": false
+    },
+    {
+     "text": {
+      "default": "Sneak",
+      "matchQueue": [
+       {
+        "language_tag": "uk",
+        "value": "Присід"
+       },
+       {
+        "language_tag": "ru",
+        "value": "Присесть"
+       }
+      ]
+     },
+     "uuid": "53bea7b9f6974f6b9a",
+     "position": {
+      "x": 7624,
+      "y": 7169
+     },
+     "buttonSize": {
+      "type": "percentage",
+      "widthDp": 50.0,
+      "heightDp": 50.0,
+      "widthPercentage": 950,
+      "heightPercentage": 1380,
+      "widthReference": "screen_width",
+      "heightReference": "screen_height"
+     },
+     "buttonStyle": "a5824dc0029d",
+     "visibilityType": "always",
+     "clickEvents": [
+      {
+       "type": "key",
+       "key": "GLFW_KEY_LEFT_SHIFT"
+      }
+     ],
+     "isSwipple": false,
+     "isPenetrable": false,
+     "isToggleable": true
+    },
+    {
+     "text": {
+      "default": "Jump",
+      "matchQueue": [
+       {
+        "language_tag": "uk",
+        "value": "Стрибок"
+       },
+       {
+        "language_tag": "ru",
+        "value": "Прыжок"
+       }
+      ]
+     },
+     "uuid": "ece30bbe48204713ae",
+     "position": {
+      "x": 8696,
+      "y": 7169
+     },
+     "buttonSize": {
+      "type": "percentage",
+      "widthDp": 50.0,
+      "heightDp": 50.0,
+      "widthPercentage": 950,
+      "heightPercentage": 1380,
+      "widthReference": "screen_width",
+      "heightReference": "screen_height"
+     },
+     "buttonStyle": "0fa337d97f90",
+     "visibilityType": "always",
+     "clickEvents": [
+      {
+       "type": "key",
+       "key": "GLFW_KEY_SPACE"
+      }
+     ],
+     "isSwipple": false,
+     "isPenetrable": false,
+     "isToggleable": false
+    }
+   ]
+  },
+  {
+   "name": "move",
+   "uuid": "befebb63d5bf",
+   "hide": false,
+   "visibilityType": "in_game",
+   "joystickButtons": [
+    {
+     "uuid": "b581292c47294e099d",
+     "position": {
+      "x": 1121,
+      "y": 7953
+     },
+     "sizePercentage": 3417,
+     "lockEvents": [
+      {
+       "type": "key",
+       "key": "GLFW_KEY_LEFT_CONTROL"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "nebokrai",
+   "uuid": "049cd3fa7ba3",
+   "hide": false,
+   "visibilityType": "in_game",
+   "normalButtons": [
+    {
+     "text": {
+      "default": "PDA",
+      "matchQueue": [
+       {
+        "language_tag": "uk",
+        "value": "КПК"
+       },
+       {
+        "language_tag": "ru",
+        "value": "КПК"
+       }
+      ]
+     },
+     "uuid": "5b6236f5e45b1a4078",
+     "position": {
+      "x": 5792,
+      "y": 0
+     },
+     "buttonSize": {
+      "type": "percentage",
+      "widthDp": 50.0,
+      "heightDp": 50.0,
+      "widthPercentage": 850,
+      "heightPercentage": 1000,
+      "widthReference": "screen_width",
+      "heightReference": "screen_height"
+     },
+     "buttonStyle": "d1096cf91caa",
+     "visibilityType": "always",
+     "clickEvents": [
+      {
+       "type": "key",
+       "key": "GLFW_KEY_K"
+      }
+     ],
+     "isSwipple": false,
+     "isPenetrable": false,
+     "isToggleable": false
+    },
+    {
+     "text": {
+      "default": "Backpack",
+      "matchQueue": [
+       {
+        "language_tag": "uk",
+        "value": "Рюкзак"
+       },
+       {
+        "language_tag": "ru",
+        "value": "Рюкзак"
+       }
+      ]
+     },
+     "uuid": "3ceaa0772a963b1173",
+     "position": {
+      "x": 6743,
+      "y": 0
+     },
+     "buttonSize": {
+      "type": "percentage",
+      "widthDp": 50.0,
+      "heightDp": 50.0,
+      "widthPercentage": 850,
+      "heightPercentage": 1000,
+      "widthReference": "screen_width",
+      "heightReference": "screen_height"
+     },
+     "buttonStyle": "d1096cf91caa",
+     "visibilityType": "always",
+     "clickEvents": [
+      {
+       "type": "key",
+       "key": "GLFW_KEY_B"
+      }
+     ],
+     "isSwipple": false,
+     "isPenetrable": false,
+     "isToggleable": false
+    },
+    {
+     "text": {
+      "default": "Map",
+      "matchQueue": [
+       {
+        "language_tag": "uk",
+        "value": "Карта"
+       },
+       {
+        "language_tag": "ru",
+        "value": "Карта"
+       }
+      ]
+     },
+     "uuid": "7343e4a1372526448b",
+     "position": {
+      "x": 7694,
+      "y": 0
+     },
+     "buttonSize": {
+      "type": "percentage",
+      "widthDp": 50.0,
+      "heightDp": 50.0,
+      "widthPercentage": 850,
+      "heightPercentage": 1000,
+      "widthReference": "screen_width",
+      "heightReference": "screen_height"
+     },
+     "buttonStyle": "d1096cf91caa",
+     "visibilityType": "always",
+     "clickEvents": [
+      {
+       "type": "key",
+       "key": "GLFW_KEY_N"
+      }
+     ],
+     "isSwipple": false,
+     "isPenetrable": false,
+     "isToggleable": false
+    },
+    {
+     "text": {
+      "default": "More…",
+      "matchQueue": [
+       {
+        "language_tag": "uk",
+        "value": "Ще…"
+       },
+       {
+        "language_tag": "ru",
+        "value": "Ещё…"
+       }
+      ]
+     },
+     "uuid": "727334bbfdf554b0dc",
+     "position": {
+      "x": 8645,
+      "y": 0
+     },
+     "buttonSize": {
+      "type": "percentage",
+      "widthDp": 50.0,
+      "heightDp": 50.0,
+      "widthPercentage": 850,
+      "heightPercentage": 1000,
+      "widthReference": "screen_width",
+      "heightReference": "screen_height"
+     },
+     "buttonStyle": "d1096cf91caa",
+     "visibilityType": "always",
+     "clickEvents": [
+      {
+       "type": "switch_layer",
+       "key": "f3d2e08a4d90"
+      }
+     ],
+     "isSwipple": false,
+     "isPenetrable": false,
+     "isToggleable": false
+    }
+   ]
+  },
+  {
+   "name": "pokemon",
+   "uuid": "6043b1a7def2",
+   "hide": false,
+   "visibilityType": "in_game",
+   "normalButtons": [
+    {
+     "text": {
+      "default": "▲",
+      "matchQueue": [
+       {
+        "language_tag": "uk",
+        "value": "▲"
+       },
+       {
+        "language_tag": "ru",
+        "value": "▲"
+       }
+      ]
+     },
+     "uuid": "f4b2fc82909e083849",
+     "position": {
+      "x": 6452,
+      "y": 3771
+     },
+     "buttonSize": {
+      "type": "percentage",
+      "widthDp": 50.0,
+      "heightDp": 50.0,
+      "widthPercentage": 700,
+      "heightPercentage": 1250,
+      "widthReference": "screen_width",
+      "heightReference": "screen_height"
+     },
+     "buttonStyle": "d1096cf91caa",
+     "visibilityType": "always",
+     "clickEvents": [
+      {
+       "type": "key",
+       "key": "GLFW_KEY_UP"
+      }
+     ],
+     "isSwipple": false,
+     "isPenetrable": false,
+     "isToggleable": false
+    },
+    {
+     "text": {
+      "default": "Pokémon",
+      "matchQueue": [
+       {
+        "language_tag": "uk",
+        "value": "Покемон"
+       },
+       {
+        "language_tag": "ru",
+        "value": "Покемон"
+       }
+      ]
+     },
+     "uuid": "242b75b108eeaf1e76",
+     "position": {
+      "x": 7551,
+      "y": 3771
+     },
+     "buttonSize": {
+      "type": "percentage",
+      "widthDp": 50.0,
+      "heightDp": 50.0,
+      "widthPercentage": 1100,
+      "heightPercentage": 1250,
+      "widthReference": "screen_width",
+      "heightReference": "screen_height"
+     },
+     "buttonStyle": "d1096cf91caa",
+     "visibilityType": "always",
+     "clickEvents": [
+      {
+       "type": "key",
+       "key": "GLFW_KEY_R"
+      }
+     ],
+     "isSwipple": false,
+     "isPenetrable": false,
+     "isToggleable": false
+    },
+    {
+     "text": {
+      "default": "▼",
+      "matchQueue": [
+       {
+        "language_tag": "uk",
+        "value": "▼"
+       },
+       {
+        "language_tag": "ru",
+        "value": "▼"
+       }
+      ]
+     },
+     "uuid": "bd0b26f264b2d76970",
+     "position": {
+      "x": 8430,
+      "y": 3771
+     },
+     "buttonSize": {
+      "type": "percentage",
+      "widthDp": 50.0,
+      "heightDp": 50.0,
+      "widthPercentage": 700,
+      "heightPercentage": 1250,
+      "widthReference": "screen_width",
+      "heightReference": "screen_height"
+     },
+     "buttonStyle": "d1096cf91caa",
+     "visibilityType": "always",
+     "clickEvents": [
+      {
+       "type": "key",
+       "key": "GLFW_KEY_DOWN"
+      }
+     ],
+     "isSwipple": false,
+     "isPenetrable": false,
+     "isToggleable": false
+    },
+    {
+     "text": {
+      "default": "Summary",
+      "matchQueue": [
+       {
+        "language_tag": "uk",
+        "value": "Огляд"
+       },
+       {
+        "language_tag": "ru",
+        "value": "Сводка"
+       }
+      ]
+     },
+     "uuid": "e39b2611df80ac07a7",
+     "position": {
+      "x": 6557,
+      "y": 5429
+     },
+     "buttonSize": {
+      "type": "percentage",
+      "widthDp": 50.0,
+      "heightDp": 50.0,
+      "widthPercentage": 850,
+      "heightPercentage": 1250,
+      "widthReference": "screen_width",
+      "heightReference": "screen_height"
+     },
+     "buttonStyle": "d1096cf91caa",
+     "visibilityType": "always",
+     "clickEvents": [
+      {
+       "type": "key",
+       "key": "GLFW_KEY_M"
+      }
+     ],
+     "isSwipple": false,
+     "isPenetrable": false,
+     "isToggleable": false
+    }
+   ]
+  },
+  {
+   "name": "profession",
+   "uuid": "ef2937057c90",
+   "hide": false,
+   "visibilityType": "in_game",
+   "normalButtons": [
+    {
+     "text": {
+      "default": "Ability 1",
+      "matchQueue": [
+       {
+        "language_tag": "uk",
+        "value": "Здібність 1"
+       },
+       {
+        "language_tag": "ru",
+        "value": "Способн. 1"
+       }
+      ]
+     },
+     "uuid": "c13d00b8c1a54c53d2",
+     "position": {
+      "x": 9922,
+      "y": 3828
+     },
+     "buttonSize": {
+      "type": "percentage",
+      "widthDp": 50.0,
+      "heightDp": 50.0,
+      "widthPercentage": 1000,
+      "heightPercentage": 1380,
+      "widthReference": "screen_width",
+      "heightReference": "screen_height"
+     },
+     "buttonStyle": "d1096cf91caa",
+     "visibilityType": "always",
+     "clickEvents": [
+      {
+       "type": "key",
+       "key": "GLFW_KEY_V"
+      }
+     ],
+     "isSwipple": false,
+     "isPenetrable": false,
+     "isToggleable": false
+    },
+    {
+     "text": {
+      "default": "Ability 2",
+      "matchQueue": [
+       {
+        "language_tag": "uk",
+        "value": "Здібність 2"
+       },
+       {
+        "language_tag": "ru",
+        "value": "Способн. 2"
+       }
+      ]
+     },
+     "uuid": "4892cc00a28d1aca2b",
+     "position": {
+      "x": 9922,
+      "y": 5510
+     },
+     "buttonSize": {
+      "type": "percentage",
+      "widthDp": 50.0,
+      "heightDp": 50.0,
+      "widthPercentage": 1000,
+      "heightPercentage": 1380,
+      "widthReference": "screen_width",
+      "heightReference": "screen_height"
+     },
+     "buttonStyle": "d1096cf91caa",
+     "visibilityType": "always",
+     "clickEvents": [
+      {
+       "type": "key",
+       "key": "GLFW_KEY_LEFT_ALT"
+      },
+      {
+       "type": "key",
+       "key": "GLFW_KEY_V"
+      }
+     ],
+     "isSwipple": false,
+     "isPenetrable": false,
+     "isToggleable": false
+    },
+    {
+     "text": {
+      "default": "Ultimate",
+      "matchQueue": [
+       {
+        "language_tag": "uk",
+        "value": "Ульта"
+       },
+       {
+        "language_tag": "ru",
+        "value": "Ульта"
+       }
+      ]
+     },
+     "uuid": "0e9c700fc76663adfb",
+     "position": {
+      "x": 9922,
+      "y": 7169
+     },
+     "buttonSize": {
+      "type": "percentage",
+      "widthDp": 50.0,
+      "heightDp": 50.0,
+      "widthPercentage": 1000,
+      "heightPercentage": 1380,
+      "widthReference": "screen_width",
+      "heightReference": "screen_height"
+     },
+     "buttonStyle": "d1096cf91caa",
+     "visibilityType": "always",
+     "clickEvents": [
+      {
+       "type": "key",
+       "key": "GLFW_KEY_LEFT_SHIFT"
+      },
+      {
+       "type": "key",
+       "key": "GLFW_KEY_V"
+      }
+     ],
+     "isSwipple": false,
+     "isPenetrable": false,
+     "isToggleable": false
+    }
+   ]
+  },
+  {
+   "name": "more",
+   "uuid": "f3d2e08a4d90",
+   "hide": true,
+   "visibilityType": "in_game",
+   "normalButtons": [
+    {
+     "text": {
+      "default": "Drop",
+      "matchQueue": [
+       {
+        "language_tag": "uk",
+        "value": "Викинути"
+       },
+       {
+        "language_tag": "ru",
+        "value": "Выбросить"
+       }
+      ]
+     },
+     "uuid": "09b170dce4fd2ee184",
+     "position": {
+      "x": 5792,
+      "y": 1333
+     },
+     "buttonSize": {
+      "type": "percentage",
+      "widthDp": 50.0,
+      "heightDp": 50.0,
+      "widthPercentage": 850,
+      "heightPercentage": 1000,
+      "widthReference": "screen_width",
+      "heightReference": "screen_height"
+     },
+     "buttonStyle": "d1096cf91caa",
+     "visibilityType": "always",
+     "clickEvents": [
+      {
+       "type": "key",
+       "key": "GLFW_KEY_Q"
+      }
+     ],
+     "isSwipple": false,
+     "isPenetrable": false,
+     "isToggleable": false
+    },
+    {
+     "text": {
+      "default": "Off-hand",
+      "matchQueue": [
+       {
+        "language_tag": "uk",
+        "value": "В ліву руку"
+       },
+       {
+        "language_tag": "ru",
+        "value": "В левую руку"
+       }
+      ]
+     },
+     "uuid": "644a5564661fa21fc7",
+     "position": {
+      "x": 6743,
+      "y": 1333
+     },
+     "buttonSize": {
+      "type": "percentage",
+      "widthDp": 50.0,
+      "heightDp": 50.0,
+      "widthPercentage": 850,
+      "heightPercentage": 1000,
+      "widthReference": "screen_width",
+      "heightReference": "screen_height"
+     },
+     "buttonStyle": "d1096cf91caa",
+     "visibilityType": "always",
+     "clickEvents": [
+      {
+       "type": "key",
+       "key": "GLFW_KEY_F"
+      }
+     ],
+     "isSwipple": false,
+     "isPenetrable": false,
+     "isToggleable": false
+    },
+    {
+     "text": {
+      "default": "Hide party",
+      "matchQueue": [
+       {
+        "language_tag": "uk",
+        "value": "Сховати команду"
+       },
+       {
+        "language_tag": "ru",
+        "value": "Скрыть команду"
+       }
+      ]
+     },
+     "uuid": "35218a3052a2065d2b",
+     "position": {
+      "x": 7694,
+      "y": 1333
+     },
+     "buttonSize": {
+      "type": "percentage",
+      "widthDp": 50.0,
+      "heightDp": 50.0,
+      "widthPercentage": 850,
+      "heightPercentage": 1000,
+      "widthReference": "screen_width",
+      "heightReference": "screen_height"
+     },
+     "buttonStyle": "d1096cf91caa",
+     "visibilityType": "always",
+     "clickEvents": [
+      {
+       "type": "key",
+       "key": "GLFW_KEY_O"
+      }
+     ],
+     "isSwipple": false,
+     "isPenetrable": false,
+     "isToggleable": false
+    },
+    {
+     "text": {
+      "default": "Ult 2",
+      "matchQueue": [
+       {
+        "language_tag": "uk",
+        "value": "Ульта 2"
+       },
+       {
+        "language_tag": "ru",
+        "value": "Ульта 2"
+       }
+      ]
+     },
+     "uuid": "e7e796639909cecf69",
+     "position": {
+      "x": 8645,
+      "y": 1333
+     },
+     "buttonSize": {
+      "type": "percentage",
+      "widthDp": 50.0,
+      "heightDp": 50.0,
+      "widthPercentage": 850,
+      "heightPercentage": 1000,
+      "widthReference": "screen_width",
+      "heightReference": "screen_height"
+     },
+     "buttonStyle": "d1096cf91caa",
+     "visibilityType": "always",
+     "clickEvents": [
+      {
+       "type": "key",
+       "key": "GLFW_KEY_LEFT_ALT"
+      },
+      {
+       "type": "key",
+       "key": "GLFW_KEY_LEFT_SHIFT"
+      },
+      {
+       "type": "key",
+       "key": "GLFW_KEY_V"
+      }
+     ],
+     "isSwipple": false,
+     "isPenetrable": false,
+     "isToggleable": false
+    }
+   ]
+  }
+ ],
+ "styles": [
+  {
+   "name": "topend",
+   "uuid": "21b054786830",
+   "animateSwap": false,
+   "commonStyle": false,
+   "lightStyle": {
+    "alpha": 1.0,
+    "pressedAlpha": 1.0,
+    "backgroundColor": 2147483648,
+    "pressedBackgroundColor": 3012069512,
+    "contentColor": 4294967295,
+    "pressedContentColor": 4294967295,
+    "borderWidth": 0,
+    "pressedBorderWidth": 0,
+    "borderColor": 4294967295,
+    "pressedBorderColor": 4294967295,
+    "borderRadius": {
+     "topStart": 0.0,
+     "topEnd": 40.0,
+     "bottomEnd": 0.0,
+     "bottomStart": 0.0
+    },
+    "pressedBorderRadius": {
+     "topStart": 0.0,
+     "topEnd": 40.0,
+     "bottomEnd": 0.0,
+     "bottomStart": 0.0
+    }
+   },
+   "darkStyle": {
+    "alpha": 1.0,
+    "pressedAlpha": 1.0,
+    "backgroundColor": 2147483648,
+    "pressedBackgroundColor": 3012069512,
+    "contentColor": 4294967295,
+    "pressedContentColor": 4294967295,
+    "borderWidth": 0,
+    "pressedBorderWidth": 0,
+    "borderColor": 4294967295,
+    "pressedBorderColor": 4294967295,
+    "borderRadius": {
+     "topStart": 0.0,
+     "topEnd": 40.0,
+     "bottomEnd": 0.0,
+     "bottomStart": 0.0
+    },
+    "pressedBorderRadius": {
+     "topStart": 0.0,
+     "topEnd": 40.0,
+     "bottomEnd": 0.0,
+     "bottomStart": 0.0
+    }
+   }
+  },
+  {
+   "name": "topstart",
+   "uuid": "43f4fb63f80a",
+   "animateSwap": false,
+   "commonStyle": false,
+   "lightStyle": {
+    "alpha": 1.0,
+    "pressedAlpha": 1.0,
+    "backgroundColor": 2147483648,
+    "pressedBackgroundColor": 3012069512,
+    "contentColor": 4294967295,
+    "pressedContentColor": 4294967295,
+    "borderWidth": 0,
+    "pressedBorderWidth": 0,
+    "borderColor": 4294967295,
+    "pressedBorderColor": 4294967295,
+    "borderRadius": {
+     "topStart": 40.0,
+     "topEnd": 0.0,
+     "bottomEnd": 0.0,
+     "bottomStart": 0.0
+    },
+    "pressedBorderRadius": {
+     "topStart": 40.0,
+     "topEnd": 0.0,
+     "bottomEnd": 0.0,
+     "bottomStart": 0.0
+    }
+   },
+   "darkStyle": {
+    "alpha": 1.0,
+    "pressedAlpha": 1.0,
+    "backgroundColor": 2147483648,
+    "pressedBackgroundColor": 3012069512,
+    "contentColor": 4294967295,
+    "pressedContentColor": 4294967295,
+    "borderWidth": 0,
+    "pressedBorderWidth": 0,
+    "borderColor": 4294967295,
+    "pressedBorderColor": 4294967295,
+    "borderRadius": {
+     "topStart": 40.0,
+     "topEnd": 0.0,
+     "bottomEnd": 0.0,
+     "bottomStart": 0.0
+    },
+    "pressedBorderRadius": {
+     "topStart": 40.0,
+     "topEnd": 0.0,
+     "bottomEnd": 0.0,
+     "bottomStart": 0.0
+    }
+   }
+  },
+  {
+   "name": "bottomend",
+   "uuid": "0fa337d97f90",
+   "animateSwap": false,
+   "commonStyle": false,
+   "lightStyle": {
+    "alpha": 1.0,
+    "pressedAlpha": 1.0,
+    "backgroundColor": 2147483648,
+    "pressedBackgroundColor": 3012069512,
+    "contentColor": 4294967295,
+    "pressedContentColor": 4294967295,
+    "borderWidth": 0,
+    "pressedBorderWidth": 0,
+    "borderColor": 4294967295,
+    "pressedBorderColor": 4294967295,
+    "borderRadius": {
+     "topStart": 0.0,
+     "topEnd": 0.0,
+     "bottomEnd": 40.0,
+     "bottomStart": 0.0
+    },
+    "pressedBorderRadius": {
+     "topStart": 0.0,
+     "topEnd": 0.0,
+     "bottomEnd": 40.0,
+     "bottomStart": 0.0
+    }
+   },
+   "darkStyle": {
+    "alpha": 1.0,
+    "pressedAlpha": 1.0,
+    "backgroundColor": 2147483648,
+    "pressedBackgroundColor": 3012069512,
+    "contentColor": 4294967295,
+    "pressedContentColor": 4294967295,
+    "borderWidth": 0,
+    "pressedBorderWidth": 0,
+    "borderColor": 4294967295,
+    "pressedBorderColor": 4294967295,
+    "borderRadius": {
+     "topStart": 0.0,
+     "topEnd": 0.0,
+     "bottomEnd": 40.0,
+     "bottomStart": 0.0
+    },
+    "pressedBorderRadius": {
+     "topStart": 0.0,
+     "topEnd": 0.0,
+     "bottomEnd": 40.0,
+     "bottomStart": 0.0
+    }
+   }
+  },
+  {
+   "name": "bottomstart",
+   "uuid": "a5824dc0029d",
+   "animateSwap": false,
+   "commonStyle": false,
+   "lightStyle": {
+    "alpha": 1.0,
+    "pressedAlpha": 1.0,
+    "backgroundColor": 2147483648,
+    "pressedBackgroundColor": 3012069512,
+    "contentColor": 4294967295,
+    "pressedContentColor": 4294967295,
+    "borderWidth": 0,
+    "pressedBorderWidth": 0,
+    "borderColor": 4294967295,
+    "pressedBorderColor": 4294967295,
+    "borderRadius": {
+     "topStart": 0.0,
+     "topEnd": 0.0,
+     "bottomEnd": 0.0,
+     "bottomStart": 40.0
+    },
+    "pressedBorderRadius": {
+     "topStart": 0.0,
+     "topEnd": 0.0,
+     "bottomEnd": 0.0,
+     "bottomStart": 40.0
+    }
+   },
+   "darkStyle": {
+    "alpha": 1.0,
+    "pressedAlpha": 1.0,
+    "backgroundColor": 2147483648,
+    "pressedBackgroundColor": 3012069512,
+    "contentColor": 4294967295,
+    "pressedContentColor": 4294967295,
+    "borderWidth": 0,
+    "pressedBorderWidth": 0,
+    "borderColor": 4294967295,
+    "pressedBorderColor": 4294967295,
+    "borderRadius": {
+     "topStart": 0.0,
+     "topEnd": 0.0,
+     "bottomEnd": 0.0,
+     "bottomStart": 40.0
+    },
+    "pressedBorderRadius": {
+     "topStart": 0.0,
+     "topEnd": 0.0,
+     "bottomEnd": 0.0,
+     "bottomStart": 40.0
+    }
+   }
+  },
+  {
+   "name": "end",
+   "uuid": "d8cd25b80d5d",
+   "animateSwap": false,
+   "commonStyle": false,
+   "lightStyle": {
+    "alpha": 1.0,
+    "pressedAlpha": 1.0,
+    "backgroundColor": 2147483648,
+    "pressedBackgroundColor": 3012069512,
+    "contentColor": 4294967295,
+    "pressedContentColor": 4294967295,
+    "borderWidth": 0,
+    "pressedBorderWidth": 0,
+    "borderColor": 4294967295,
+    "pressedBorderColor": 4294967295,
+    "borderRadius": {
+     "topStart": 0.0,
+     "topEnd": 40.0,
+     "bottomEnd": 40.0,
+     "bottomStart": 0.0
+    },
+    "pressedBorderRadius": {
+     "topStart": 0.0,
+     "topEnd": 40.0,
+     "bottomEnd": 40.0,
+     "bottomStart": 0.0
+    }
+   },
+   "darkStyle": {
+    "alpha": 1.0,
+    "pressedAlpha": 1.0,
+    "backgroundColor": 2147483648,
+    "pressedBackgroundColor": 3012069512,
+    "contentColor": 4294967295,
+    "pressedContentColor": 4294967295,
+    "borderWidth": 0,
+    "pressedBorderWidth": 0,
+    "borderColor": 4294967295,
+    "pressedBorderColor": 4294967295,
+    "borderRadius": {
+     "topStart": 0.0,
+     "topEnd": 40.0,
+     "bottomEnd": 40.0,
+     "bottomStart": 0.0
+    },
+    "pressedBorderRadius": {
+     "topStart": 0.0,
+     "topEnd": 40.0,
+     "bottomEnd": 40.0,
+     "bottomStart": 0.0
+    }
+   }
+  },
+  {
+   "name": "start",
+   "uuid": "ea3ab7bc621f",
+   "animateSwap": false,
+   "commonStyle": false,
+   "lightStyle": {
+    "alpha": 1.0,
+    "pressedAlpha": 1.0,
+    "backgroundColor": 2147483648,
+    "pressedBackgroundColor": 3012069512,
+    "contentColor": 4294967295,
+    "pressedContentColor": 4294967295,
+    "borderWidth": 0,
+    "pressedBorderWidth": 0,
+    "borderColor": 4294967295,
+    "pressedBorderColor": 4294967295,
+    "borderRadius": {
+     "topStart": 40.0,
+     "topEnd": 0.0,
+     "bottomEnd": 0.0,
+     "bottomStart": 40.0
+    },
+    "pressedBorderRadius": {
+     "topStart": 40.0,
+     "topEnd": 0.0,
+     "bottomEnd": 0.0,
+     "bottomStart": 40.0
+    }
+   },
+   "darkStyle": {
+    "alpha": 1.0,
+    "pressedAlpha": 1.0,
+    "backgroundColor": 2147483648,
+    "pressedBackgroundColor": 3012069512,
+    "contentColor": 4294967295,
+    "pressedContentColor": 4294967295,
+    "borderWidth": 0,
+    "pressedBorderWidth": 0,
+    "borderColor": 4294967295,
+    "pressedBorderColor": 4294967295,
+    "borderRadius": {
+     "topStart": 40.0,
+     "topEnd": 0.0,
+     "bottomEnd": 0.0,
+     "bottomStart": 40.0
+    },
+    "pressedBorderRadius": {
+     "topStart": 40.0,
+     "topEnd": 0.0,
+     "bottomEnd": 0.0,
+     "bottomStart": 40.0
+    }
+   }
+  },
+  {
+   "name": "rounded",
+   "uuid": "cac8c754ffa0",
+   "animateSwap": false,
+   "commonStyle": false,
+   "lightStyle": {
+    "alpha": 1.0,
+    "pressedAlpha": 1.0,
+    "backgroundColor": 2147483648,
+    "pressedBackgroundColor": 3012069512,
+    "contentColor": 4294967295,
+    "pressedContentColor": 4294967295,
+    "borderWidth": 0,
+    "pressedBorderWidth": 0,
+    "borderColor": 4294967295,
+    "pressedBorderColor": 4294967295,
+    "borderRadius": {
+     "topStart": 40.0,
+     "topEnd": 40.0,
+     "bottomEnd": 40.0,
+     "bottomStart": 40.0
+    },
+    "pressedBorderRadius": {
+     "topStart": 40.0,
+     "topEnd": 40.0,
+     "bottomEnd": 40.0,
+     "bottomStart": 40.0
+    }
+   },
+   "darkStyle": {
+    "alpha": 1.0,
+    "pressedAlpha": 1.0,
+    "backgroundColor": 2147483648,
+    "pressedBackgroundColor": 3012069512,
+    "contentColor": 4294967295,
+    "pressedContentColor": 4294967295,
+    "borderWidth": 0,
+    "pressedBorderWidth": 0,
+    "borderColor": 4294967295,
+    "pressedBorderColor": 4294967295,
+    "borderRadius": {
+     "topStart": 40.0,
+     "topEnd": 40.0,
+     "bottomEnd": 40.0,
+     "bottomStart": 40.0
+    },
+    "pressedBorderRadius": {
+     "topStart": 40.0,
+     "topEnd": 40.0,
+     "bottomEnd": 40.0,
+     "bottomStart": 40.0
+    }
+   }
+  },
+  {
+   "name": "default",
+   "uuid": "d1096cf91caa",
+   "animateSwap": false,
+   "commonStyle": false,
+   "lightStyle": {
+    "alpha": 1.0,
+    "pressedAlpha": 1.0,
+    "backgroundColor": 2147483648,
+    "pressedBackgroundColor": 3012069512,
+    "contentColor": 4294967295,
+    "pressedContentColor": 4294967295,
+    "borderWidth": 0,
+    "pressedBorderWidth": 0,
+    "borderColor": 4294967295,
+    "pressedBorderColor": 4294967295,
+    "borderRadius": {
+     "topStart": 0.0,
+     "topEnd": 0.0,
+     "bottomEnd": 0.0,
+     "bottomStart": 0.0
+    },
+    "pressedBorderRadius": {
+     "topStart": 0.0,
+     "topEnd": 0.0,
+     "bottomEnd": 0.0,
+     "bottomStart": 0.0
+    }
+   },
+   "darkStyle": {
+    "alpha": 1.0,
+    "pressedAlpha": 1.0,
+    "backgroundColor": 2147483648,
+    "pressedBackgroundColor": 3012069512,
+    "contentColor": 4294967295,
+    "pressedContentColor": 4294967295,
+    "borderWidth": 0,
+    "pressedBorderWidth": 0,
+    "borderColor": 4294967295,
+    "pressedBorderColor": 4294967295,
+    "borderRadius": {
+     "topStart": 0.0,
+     "topEnd": 0.0,
+     "bottomEnd": 0.0,
+     "bottomStart": 0.0
+    },
+    "pressedBorderRadius": {
+     "topStart": 0.0,
+     "topEnd": 0.0,
+     "bottomEnd": 0.0,
+     "bottomStart": 0.0
+    }
+   }
+  }
+ ],
+ "editorVersion": 12
+}

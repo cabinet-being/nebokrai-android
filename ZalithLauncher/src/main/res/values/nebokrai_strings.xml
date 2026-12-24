@@ -70,4 +70,24 @@
     <string name="nb_settings_licenses_hint">Zalith Launcher and other open projects</string>
     <string name="nb_settings_version">App version %1$s</string>
     <string name="nb_account">Account</string>
+    <!-- NEBOKRAI: self-update -->
+    <string name="nb_update_available">New version %1$s available</string>
+    <string name="nb_update_btn">Update</string>
+    <string name="nb_update_close">Dismiss</string>
+    <string name="nb_update_downloading">Downloading update… %1$d / %2$d MB</string>
+    <string name="nb_update_install">Install</string>
+    <string name="nb_update_retry">Retry</string>
+    <string name="nb_update_failed_download">Could not download the update</string>
+    <string name="nb_update_failed_checksum">The update file is damaged (checksum does not match)</string>
+    <string name="nb_update_failed_install">Could not open the installer</string>
+    <string name="nb_update_perm_title">Allow installing updates</string>
+    <string name="nb_update_perm_text">Android must allow Nebokrai to install apps. On the next screen turn on “Allow from this source”, then come back — the update will continue by itself.</string>
+    <string name="nb_update_perm_open">Open settings</string>
+    <string name="nb_update_check">Check for updates</string>
+    <string name="nb_update_checking">Checking…</string>
+    <string name="nb_update_latest">You have the latest version</string>
+    <string name="nb_update_unreachable">Could not check for updates</string>
+    <string name="nb_update_found_hint">Version %1$s is available — see the home screen</string>
+    <string name="nb_update_channel_on">Update test channel: enabled</string>
+    <string name="nb_update_channel_off">Update test channel: disabled</string>
 </resources>

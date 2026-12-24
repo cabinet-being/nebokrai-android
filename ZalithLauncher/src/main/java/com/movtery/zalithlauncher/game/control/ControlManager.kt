@@ -41,6 +41,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerializationException
 import org.apache.commons.io.FileUtils
+import org.nebokrai.launcher.controls.NebokraiControls // NEBOKRAI:
 import java.io.File
 import java.io.InputStream
 
@@ -76,6 +77,7 @@ object ControlManager {
      */
     fun checkDefaultAndRefresh(context: Context) {
         scope.launch(Dispatchers.IO) {
+            NebokraiControls.install(context) // NEBOKRAI: our touch layout
             val files = (PathManager.DIR_CONTROL_LAYOUTS.listFiles() ?: emptyArray())
                 .filter { file ->
                     file.isFile && file.exists() && file.extension.equals("json", true)

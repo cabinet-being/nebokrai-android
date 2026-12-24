@@ -128,7 +128,7 @@ fun NbSecondaryButton(
 @Composable
 fun NbLink(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     TextButton(onClick = onClick, modifier = modifier) {
-        Text(text, color = Nb.Sky, style = androidx.compose.material3.MaterialTheme.typography.labelLarge)
+        Text(text, color = Nb.Sky, style = androidx.compose.material3.MaterialTheme.typography.labelLarge, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
     }
 }
 

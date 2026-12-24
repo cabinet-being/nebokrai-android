@@ -70,4 +70,24 @@
     <string name="nb_settings_licenses_hint">Zalith Launcher и другие открытые проекты</string>
     <string name="nb_settings_version">Версия приложения %1$s</string>
     <string name="nb_account">Аккаунт</string>
+    <!-- NEBOKRAI: self-update -->
+    <string name="nb_update_available">Доступна новая версия %1$s</string>
+    <string name="nb_update_btn">Обновить</string>
+    <string name="nb_update_close">Закрыть</string>
+    <string name="nb_update_downloading">Загрузка обновления… %1$d / %2$d МБ</string>
+    <string name="nb_update_install">Установить</string>
+    <string name="nb_update_retry">Повторить</string>
+    <string name="nb_update_failed_download">Не удалось загрузить обновление</string>
+    <string name="nb_update_failed_checksum">Файл обновления повреждён (контрольная сумма не совпадает)</string>
+    <string name="nb_update_failed_install">Не удалось открыть установщик</string>
+    <string name="nb_update_perm_title">Разрешение на установку обновлений</string>
+    <string name="nb_update_perm_text">Android должен разрешить «Небокраю» устанавливать приложения. На следующем экране включите «Разрешить из этого источника», затем вернитесь — обновление продолжится само.</string>
+    <string name="nb_update_perm_open">Открыть настройки</string>
+    <string name="nb_update_check">Проверить обновления</string>
+    <string name="nb_update_checking">Проверка…</string>
+    <string name="nb_update_latest">У вас последняя версия</string>
+    <string name="nb_update_unreachable">Не удалось проверить обновления</string>
+    <string name="nb_update_found_hint">Доступна версия %1$s — смотрите на главном экране</string>
+    <string name="nb_update_channel_on">Тестовый канал обновлений: включён</string>
+    <string name="nb_update_channel_off">Тестовый канал обновлений: выключен</string>
 </resources>
