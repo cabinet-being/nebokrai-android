@@ -119,7 +119,7 @@ private fun RamSetting() {
             onValueChange = { value = (it / 64f).toInt() * 64f },
             onValueChangeFinished = { unit.save(value.toInt()) },
             valueRange = min..max,
-            colors = SliderDefaults.colors(thumbColor = Nb.Red, activeTrackColor = Nb.Red, inactiveTrackColor = Nb.Panel3),
+            colors = SliderDefaults.colors(thumbColor = Nb.Accent, activeTrackColor = Nb.Accent, inactiveTrackColor = Nb.Panel3),
         )
         Text(stringResource(R.string.nb_settings_ram_hint), style = MaterialTheme.typography.bodySmall, color = Nb.Text2, minLines = 2)
     }
@@ -141,7 +141,7 @@ private fun RendererSetting(renderers: List<RendererInterface>) {
                 RadioButton(
                     selected = id == selected,
                     onClick = { RendererSettings.renderer.save(id) },
-                    colors = RadioButtonDefaults.colors(selectedColor = Nb.Red, unselectedColor = Nb.Faint),
+                    colors = RadioButtonDefaults.colors(selectedColor = Nb.Accent, unselectedColor = Nb.Faint),
                 )
                 Column(Modifier.padding(vertical = 4.dp)) {
                     Text(r.getRendererName(), style = MaterialTheme.typography.bodyMedium, color = Nb.Text)

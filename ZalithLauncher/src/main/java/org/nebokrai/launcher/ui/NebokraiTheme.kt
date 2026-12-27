@@ -23,23 +23,29 @@ import com.movtery.zalithlauncher.R
 
 /** Palette and fonts from branding/COLORS.md (same tokens as the PC launcher and the site). */
 object Nb {
-    val Red = Color(0xFFE5484D)
-    val RedDeep = Color(0xFFA92F3A)
-    val Gold = Color(0xFFF2C43C)
-    val Sky = Color(0xFF7CD4FF)
-    val Bg = Color(0xFF0F1222)
-    val Panel = Color(0xFF181C30)
-    val Panel2 = Color(0xFF20253C)
-    val Panel3 = Color(0xFF2A3050)
-    val Text = Color(0xFFF4F1EA)
-    val Text2 = Color(0xFFCFD1E2)
-    val Faint = Color(0xFF6D7494)
+    /** The sky slab of the icon: buttons, active states. Text on it is [OnAccent]. */
+    val Accent = Color(0xFF68C3FC)
+    val AccentRim = Color(0xFFC2E7FB)
+    val AccentLow = Color(0xFF338DCD)
+    val AccentWork = Color(0xFF2A7CB8)
+    val AccentDeep = Color(0xFF24496B)
+    val OnAccent = Color(0xFF1F1528)
+    val Leaf = Color(0xFF93C72D)
+    val Sky = Color(0xFF8FD4FF)
+    val Warn = Color(0xFFF5B84A)
+    val Bg = Color(0xFF15101D)
+    val Panel = Color(0xFF211830)
+    val Panel2 = Color(0xFF2B203D)
+    val Panel3 = Color(0xFF392C50)
+    val Text = Color(0xFFF1EFFC)
+    val Text2 = Color(0xFFD3CDE4)
+    val Faint = Color(0xFF8A80A3)
     val Line = Color(0x1AFFFFFF)
     val Error = Color(0xFFFF6B70)
-    val Ok = Color(0xFF3ECF8E)
+    val Ok = Color(0xFF8CCF45)
 
-    val GlassTop = Color(0xA822274A)
-    val GlassBottom = Color(0xBC111426)
+    val GlassTop = Color(0xA8382A54)
+    val GlassBottom = Color(0xBC1A1226)
     val GlassBorder = Color(0x1CFFFFFF)
 
     val Display = FontFamily(
@@ -54,16 +60,17 @@ object Nb {
 
     val glassBrush = Brush.verticalGradient(listOf(GlassTop, GlassBottom))
     val glassShape = RoundedCornerShape(18.dp)
+    val buttonShape = RoundedCornerShape(14.dp)
     val glassBorder = BorderStroke(1.dp, GlassBorder)
 }
 
 private val scheme = darkColorScheme(
-    primary = Nb.Red,
-    onPrimary = Color.White,
-    primaryContainer = Nb.RedDeep,
-    onPrimaryContainer = Color(0xFFFFE3E3),
-    secondary = Nb.Gold,
-    onSecondary = Color(0xFF2A1B03),
+    primary = Nb.Accent,
+    onPrimary = Nb.OnAccent,
+    primaryContainer = Nb.AccentDeep,
+    onPrimaryContainer = Nb.AccentRim,
+    secondary = Nb.Leaf,
+    onSecondary = Nb.OnAccent,
     tertiary = Nb.Sky,
     onTertiary = Nb.Bg,
     background = Nb.Bg,

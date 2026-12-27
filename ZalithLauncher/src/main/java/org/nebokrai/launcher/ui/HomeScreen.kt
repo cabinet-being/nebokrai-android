@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -177,7 +178,7 @@ fun HomeScreen(
             title = { Text(stringResource(R.string.nb_mobile_title)) },
             text = { Text(stringResource(R.string.nb_mobile_text, (state.bytes / (1024 * 1024)).toInt().coerceAtLeast(1))) },
             confirmButton = {
-                TextButton(onClick = { vm.allowMobileData(context, events) }) { Text(stringResource(R.string.nb_mobile_continue), color = Nb.Red) }
+                TextButton(onClick = { vm.allowMobileData(context, events) }) { Text(stringResource(R.string.nb_mobile_continue), color = Nb.Sky) }
             },
             dismissButton = {
                 TextButton(onClick = { vm.denyMobileData() }) { Text(stringResource(R.string.nb_cancel), color = Nb.Text2) }
@@ -204,8 +205,8 @@ private fun AccountChip(name: String, modifier: Modifier, enabled: Boolean, onLo
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Box(Modifier.size(30.dp).clip(CircleShape).background(Nb.Red), contentAlignment = Alignment.Center) {
-            Text(name.take(1).uppercase(), color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
+        Box(Modifier.size(30.dp).clip(CircleShape).background(Nb.Accent), contentAlignment = Alignment.Center) {
+            Text(name.take(1).uppercase(), color = Nb.OnAccent, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
         }
         Text(name, color = Nb.Text, style = MaterialTheme.typography.titleSmall, maxLines = 1,
             overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
@@ -227,23 +228,28 @@ private fun PlayButton(state: PlayState, onClick: () -> Unit) {
         working.stage == PlayStage.INSTALL -> stringResource(R.string.nb_btn_install)
         else -> stringResource(R.string.nb_btn_launch)
     }
-    val shape = CircleShape
+    // a slab like the ones in the icon: a light upper edge, the face, a thick lower side
+    val shape = RoundedCornerShape(16.dp)
     Box(
         Modifier
             .fillMaxWidth()
             .height(64.dp)
-            .then(if (enabled) Modifier.shadow(18.dp, shape, ambientColor = Nb.Red.copy(alpha = 0.45f), spotColor = Nb.Red.copy(alpha = 0.45f)) else Modifier)
+            .then(if (enabled) Modifier.shadow(18.dp, shape, ambientColor = Nb.Accent.copy(alpha = 0.45f), spotColor = Nb.Accent.copy(alpha = 0.45f)) else Modifier)
             .clip(shape)
-            .background(if (enabled) Nb.Red else Nb.RedDeep)
+            .background(if (enabled) Nb.AccentLow else Nb.AccentDeep)
             .clickable(enabled = enabled, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
+        if (enabled) {
+            Box(Modifier.fillMaxSize().padding(bottom = 5.dp).clip(shape).background(Nb.AccentRim))
+            Box(Modifier.fillMaxSize().padding(top = 1.5.dp, bottom = 5.dp).clip(shape).background(Nb.Accent))
+        }
         val f = working?.fraction
         if (f != null) {
-            Box(Modifier.align(Alignment.CenterStart).fillMaxHeight().fillMaxWidth(f.coerceIn(0f, 1f)).background(Nb.Red))
+            Box(Modifier.align(Alignment.CenterStart).fillMaxHeight().fillMaxWidth(f.coerceIn(0f, 1f)).background(Nb.AccentWork))
         }
         if (working == null) {
-            ButtonText(label, if (enabled) 26 else 18)
+            ButtonText(label, if (enabled) 26 else 18, Modifier.padding(bottom = 4.dp), if (enabled) Nb.OnAccent else Nb.Text)
         } else {
             // the label stays put while the percentage next to it grows
             Row(Modifier.fillMaxWidth().padding(horizontal = 22.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -256,10 +262,10 @@ private fun PlayButton(state: PlayState, onClick: () -> Unit) {
 
 /** Text inside the fixed-height button: a large system font may enlarge it only a little, or it would be cut. */
 @Composable
-private fun ButtonText(text: String, size: Int, modifier: Modifier = Modifier) {
+private fun ButtonText(text: String, size: Int, modifier: Modifier = Modifier, color: Color = Nb.Text) {
     val scale = LocalDensity.current.fontScale
     Text(
-        text, modifier = modifier, color = Color.White, fontFamily = Nb.Display, fontWeight = FontWeight.ExtraBold,
+        text, modifier = modifier, color = color, fontFamily = Nb.Display, fontWeight = FontWeight.ExtraBold,
         fontSize = (size * scale.coerceAtMost(1.1f) / scale).sp, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis,
     )
 }

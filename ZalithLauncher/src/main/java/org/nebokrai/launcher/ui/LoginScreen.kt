@@ -63,16 +63,16 @@ fun NebokraiBackdrop(modifier: Modifier = Modifier, content: @Composable BoxScop
         )
         Box(
             Modifier.fillMaxSize().background(
-                Brush.horizontalGradient(0f to Color(0xE60B0E1E), 0.45f to Color(0xA60B0E1E), 0.75f to Color(0x1A0B0E1E), 1f to Color.Transparent),
+                Brush.horizontalGradient(0f to Color(0xE6150F20), 0.45f to Color(0xA6150F20), 0.75f to Color(0x1A150F20), 1f to Color.Transparent),
             ),
         )
         Box(
             Modifier.fillMaxSize().background(
-                Brush.verticalGradient(0.6f to Color.Transparent, 1f to Color(0xCC080A16)),
+                Brush.verticalGradient(0.6f to Color.Transparent, 1f to Color(0xCC0F0A17)),
             ),
         )
         // narrow windows: the text covers the whole width, not only the dark left side
-        if (maxWidth < 560.dp) Box(Modifier.fillMaxSize().background(Color(0x8C0B0E1E)))
+        if (maxWidth < 560.dp) Box(Modifier.fillMaxSize().background(Color(0x8C150F20)))
         content()
     }
 }
@@ -153,7 +153,7 @@ private fun PasswordForm(
         intro = {
             Text(stringResource(R.string.nb_login_welcome), style = MaterialTheme.typography.titleLarge, color = Nb.Text)
             if (expired) {
-                Text(stringResource(R.string.nb_err_session_expired), color = Nb.Gold, style = MaterialTheme.typography.bodySmall, minLines = 2)
+                Text(stringResource(R.string.nb_err_session_expired), color = Nb.Warn, style = MaterialTheme.typography.bodySmall, minLines = 2)
             } else {
                 Text(stringResource(R.string.nb_login_hint), color = Nb.Text2, style = MaterialTheme.typography.bodySmall, minLines = 2)
             }

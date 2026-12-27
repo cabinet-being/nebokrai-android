@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -21,7 +20,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -85,22 +83,22 @@ fun NbField(
     )
 }
 
-/** Red pill button (primary action). */
+/** Sky slab button (primary action). */
 @Composable
 fun NbPrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, busy: Boolean = false, enabled: Boolean = true) {
     Button(
         onClick = onClick,
         enabled = enabled && !busy,
         modifier = modifier.fillMaxWidth().heightIn(min = 46.dp),
-        shape = CircleShape,
-        colors = ButtonDefaults.buttonColors(containerColor = Nb.Red, contentColor = Color.White),
+        shape = Nb.buttonShape,
+        colors = ButtonDefaults.buttonColors(containerColor = Nb.Accent, contentColor = Nb.OnAccent),
     ) {
-        if (busy) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = Color.White)
+        if (busy) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = Nb.Sky)
         else Text(text, style = androidx.compose.material3.MaterialTheme.typography.labelLarge)
     }
 }
 
-/** Outlined pill button (secondary action). */
+/** Outlined button (secondary action). */
 @Composable
 fun NbSecondaryButton(
     text: String,
@@ -113,7 +111,7 @@ fun NbSecondaryButton(
         onClick = onClick,
         enabled = enabled,
         modifier = modifier.fillMaxWidth().heightIn(min = 46.dp),
-        shape = CircleShape,
+        shape = Nb.buttonShape,
         border = BorderStroke(1.dp, Nb.Faint),
         colors = ButtonDefaults.outlinedButtonColors(contentColor = Nb.Text),
         contentPadding = PaddingValues(horizontal = 16.dp),

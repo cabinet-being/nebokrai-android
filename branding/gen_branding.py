@@ -2,10 +2,10 @@
 """Regenerates the Nebokrai Android branding from the PC launcher brand.
 
 Sources (read only): <SERVER>/launcher/src/assets/{brand,bg-day.webp,clouds-*.webp,fonts}
-Output: this folder (Android res layout).  Needs PIL, fontTools+brotli, google-chrome (to rasterise SVG).
+Output: this folder (Android res layout).  The icon itself comes from <SERVER>/tools/brand_icon.py.  Needs PIL, fontTools+brotli, google-chrome (to rasterise SVG).
     python3 gen_branding.py [--server /path/to/cobblemon-1.21.1-server]
 """
-import argparse, os, shutil, subprocess, sys, tempfile
+import argparse, os, re, shutil, subprocess, sys, tempfile
 
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
@@ -16,8 +16,9 @@ ARGS = ap.parse_args()
 A = os.path.join(ARGS.server, "launcher", "src", "assets")
 BRAND = os.path.join(A, "brand")
 TMP = tempfile.mkdtemp(prefix="nkbrand_")
+sys.path.insert(0, os.path.join(ARGS.server, "tools"))
+import brand_icon as icon  # the vector drawing of the icon, shared with the PC launcher and the site
 
-RED, GOLD, INK, SKY = "#e5484d", "#f2c43c", "#151826", "#7cd4ff"
 DENS = {"mdpi": 1, "hdpi": 1.5, "xhdpi": 2, "xxhdpi": 3, "xxxhdpi": 4}
 
 
@@ -34,83 +35,44 @@ def chrome_png(html_body, w, h, png):
     html = os.path.join(TMP, "x%d.html" % abs(hash(png)))
     with open(html, "w") as fh:
         fh.write(f'<html><body style="margin:0;background:transparent;overflow:hidden">{html_body}</body></html>')
-    subprocess.run([chrome, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--no-first-run",
+    # Headless Chrome keeps a part of a low window for itself, so the shot is taken in a taller one and cut.
+    subprocess.run([chrome, "--headless=new", "--disable-gpu", *(["--no-sandbox"] if os.geteuid() == 0 else []), "--hide-scrollbars", "--no-first-run",
                     f"--user-data-dir={TMP}/ud", "--default-background-color=00000000",
-                    "--force-device-scale-factor=1", f"--window-size={w},{h}", f"--screenshot={png}",
+                    "--force-device-scale-factor=1", f"--window-size={max(w, 600)},{max(h, 600) + 200}", f"--screenshot={png}",
                     f"file://{html}"], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    return Image.open(png).convert("RGBA")
+    return Image.open(png).convert("RGBA").crop((0, 0, w, h))
 
 
 # ------------------------------------------------------------------ adaptive icon layers (432 px = 108 dp @ xxxhdpi)
 CANVAS = 432            # px for 108dp
-EM_SCALE = 0.268 * 4    # px per emblem unit; emblem is 256 units -> ~ 66 dp content
-EM_CX, EM_CY = 131, 138  # visual centre of the emblem content (units)
+CONTENT = 66 * 4 * 0.96  # the slabs fill the 66 dp safe zone; no mask of any phone cuts them
+SLABS = (179, 130, 887, 1068)   # box of the slabs with the vines, in the icon's units
+BACK = "#1f1528"
 
 
-def place(draw_w=256):
-    """Top-left (px) of the emblem box so that the content centre lands in the canvas centre."""
-    return CANVAS / 2 - EM_CX * EM_SCALE, CANVAS / 2 - EM_CY * EM_SCALE
+def layer(body, name):
+    """Drawing of the icon's slabs centred in the 108 dp canvas; the tile itself is the background layer."""
+    x, y, w, h = SLABS
+    # a circle around the hexagon, not the box, has to fit the safe zone
+    unit = max(w, h) / (CONTENT * 0.97)
+    side = CANVAS * unit
+    view = (x + w / 2 - side / 2, y + h / 2 - side / 2, side, side)
+    p = os.path.join(TMP, name + ".svg")
+    with open(p, "w", encoding="utf-8") as fh:
+        fh.write(icon.svg(body, view, CANVAS))
+    return chrome_png(f'<img src="file://{p}" style="display:block">', CANVAS, CANVAS, os.path.join(TMP, name + ".png"))
 
 
 def fg_layer():
-    x, y = place()
-    body = (f'<img src="file://{BRAND}/emblem.svg" style="position:absolute;left:{x}px;top:{y}px;'
-            f'width:{256 * EM_SCALE}px;height:{256 * EM_SCALE}px">')
-    return chrome_png(body, CANVAS, CANVAS, os.path.join(TMP, "fg.png"))
+    return layer(icon.slabs(), "fg")
 
 
 def bg_layer():
-    """Sky gradient (the same stops as app-icon.svg), sun glow, a few stars and a soft cloud bank."""
-    c = ""
-    for cx, cy, r in [(30, 395, 52), (95, 380, 48), (160, 392, 56), (235, 384, 50), (300, 396, 58), (370, 384, 50), (430, 394, 54)]:
-        c += f'<circle cx="{cx}" cy="{cy}" r="{r}"/>'
-    stars = "".join(f'<circle cx="{x}" cy="{y}" r="{r}"/>' for x, y, r in
-                    [(60, 40, 1.6), (140, 22, 1.2), (330, 34, 1.8), (390, 78, 1.2), (90, 96, 1.2), (230, 58, 1.4)])
-    svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{CANVAS}" height="{CANVAS}" viewBox="0 0 {CANVAS} {CANVAS}">
-<defs>
-<linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c2452"/><stop offset="0.42" stop-color="#3d63b8"/>
-<stop offset="0.75" stop-color="#8fc9f2"/><stop offset="1" stop-color="#ffd9a6"/></linearGradient>
-<radialGradient id="g" cx="0.5" cy="0.4" r="0.45"><stop offset="0" stop-color="#c8ecff" stop-opacity="0.7"/>
-<stop offset="0.5" stop-color="#7cd4ff" stop-opacity="0.22"/><stop offset="1" stop-color="#7cd4ff" stop-opacity="0"/></radialGradient>
-<linearGradient id="c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d6e6fb"/></linearGradient>
-</defs>
-<rect width="{CANVAS}" height="{CANVAS}" fill="url(#s)"/><rect width="{CANVAS}" height="{CANVAS}" fill="url(#g)"/>
-<g fill="#ffffff" opacity="0.75">{stars}</g>
-<g fill="url(#c)" opacity="0.95">{c}</g></svg>'''
-    p = os.path.join(TMP, "bg.svg")
-    open(p, "w").write(svg)
-    return chrome_png(f'<img src="file://{p}" style="display:block">', CANVAS, CANVAS, os.path.join(TMP, "bg.png"))
+    return Image.new("RGBA", (CANVAS, CANVAS), BACK)
 
 
 def mono_layer():
-    """Single-colour silhouette with cut-outs (band, button, grass line), same placement as the foreground."""
-    x, y = place()
-    k = EM_SCALE
-    grass = ("M20 160 C40 148 92 144 128 144 C164 144 216 148 236 160 C238 168 232 174 224 174 C220 182 210 182 206 176 "
-             "C198 184 186 184 182 177 C172 186 158 186 154 178 C142 188 126 186 122 178 C110 186 96 184 92 177 "
-             "C82 184 68 183 64 176 C56 182 44 180 42 173 C30 176 18 170 20 160 Z")
-    earth = ("M30 166 L226 166 L214 184 L198 192 L190 210 L166 220 L150 240 L128 250 L116 236 L96 226 L84 206 "
-             "L62 196 L48 182 Z")
-    blades = ("M46.5 160 Q44.35 143 44 126 Q48.2 143 57.5 160 Z M56.5 162 Q63.35 141 66 120 Q67.2 141 67.5 162 Z "
-              "M66.5 162 Q76.35 147 80 132 Q80.2 147 77.5 162 Z M174.5 162 Q175.35 145 176 128 Q179.2 145 185.5 162 Z "
-              "M186.5 161 Q194.85 139.5 198 118 Q198.7 139.5 197.5 161 Z M198.5 160 Q209.85 146 214 132 Q213.7 146 209.5 160 Z")
-    cloud = ('<circle cx="186" cy="222" r="17"/><circle cx="210" cy="210" r="23"/><circle cx="234" cy="224" r="14"/>'
-             '<rect x="168" y="222" width="80" height="18" rx="9"/>')
-    svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{CANVAS}" height="{CANVAS}" viewBox="0 0 {CANVAS} {CANVAS}">
-<defs><mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="256" height="256">
-<rect width="256" height="256" fill="black"/>
-<circle cx="128" cy="94" r="68" fill="white"/>
-<g transform="rotate(-14 128 94)"><rect x="-8" y="87.2" width="272" height="13.6" fill="black"/></g>
-<circle cx="128" cy="94" r="25" fill="black"/><circle cx="128" cy="94" r="12.5" fill="white"/>
-<path d="{earth}" fill="white"/>
-<path d="{grass}" fill="white" stroke="black" stroke-width="7" paint-order="stroke"/>
-<path d="{blades}" fill="white" stroke="black" stroke-width="3" paint-order="stroke"/>
-<g fill="white" stroke="black" stroke-width="5" paint-order="stroke">{cloud}</g>
-</mask></defs>
-<g transform="translate({x} {y}) scale({k})"><rect width="256" height="256" fill="#000" mask="url(#m)"/></g></svg>'''
-    p = os.path.join(TMP, "mono.svg")
-    open(p, "w").write(svg)
-    return chrome_png(f'<img src="file://{p}" style="display:block">', CANVAS, CANVAS, os.path.join(TMP, "mono.png"))
+    return layer(icon.mono(), "mono")
 
 
 def squircle_mask(size, radius_frac=0.22, ss=4):
@@ -187,11 +149,6 @@ def make_background():
     base = im.convert("RGB")
     # blur: progressive towards left and bottom (where text, logo and the button live)
     blur = base.filter(ImageFilter.GaussianBlur(16))
-    mk = Image.new("L", (W, H))
-    px = mk.load()
-    for yy in range(H):
-        for xx in range(0, W):
-            pass
     # build mask with numpy-free separable gradients
     mx = Image.linear_gradient("L").rotate(-90).resize((W, H))         # 255 at left -> 0 at right
     mx = mx.point(lambda v: int(255 * smooth(min(1, max(0, (v / 255 - 0.12) / 0.7)))))
@@ -206,12 +163,12 @@ def make_background():
     ax = gx.point(lambda v: int(v * 0.78))
     ay = gy.point(lambda v: int(40 + v * 0.55))
     sc = ImageChops.multiply(ax, ay).point(lambda v: min(255, int(v * 1.25 + 0)))
-    scrim = Image.new("RGBA", (W, H), (14, 17, 38, 0))
+    scrim = Image.new("RGBA", (W, H), (24, 16, 36, 0))
     scrim.putalpha(sc.point(lambda v: min(225, int(v * 1.45))))
     im.alpha_composite(scrim)
     # global vignette + faint top shade so status bar area is calm
     top = Image.linear_gradient("L").rotate(180).resize((W, H)).point(lambda v: int(255 * 0.2 * smooth(max(0.0, (v / 255 - 0.5) / 0.5))))
-    topl = Image.new("RGBA", (W, H), (10, 14, 40, 0)); topl.putalpha(top)
+    topl = Image.new("RGBA", (W, H), (20, 12, 34, 0)); topl.putalpha(top)
     im.alpha_composite(topl)
     rgb = im.convert("RGB")
     p = out("res", "drawable-nodpi", "nebokrai_bg.webp")
@@ -225,7 +182,9 @@ def make_background():
 def make_logo():
     svg = os.path.join(BRAND, "logo-cyr-light.svg")
     w = 1200
-    h = round(w * 1815 / 9662)
+    with open(svg, encoding="utf-8") as fh:
+        vb = [float(v) for v in re.search(r'viewBox="([^"]+)"', fh.read()).group(1).split()]
+    h = round(w * vb[3] / vb[2])
     img = chrome_png(f'<img src="file://{svg}" width="{w}" height="{h}" style="display:block">', w, h,
                      os.path.join(TMP, "logo.png"))
     img.save(out("res", "drawable-nodpi", "nebokrai_logo.png"), optimize=True)
@@ -322,26 +281,26 @@ def make_preview(fg, bg, mono, full, bgim, logo):
     md = ImageDraw.Draw(mock)
     bx, by, bw2, bh2 = int(140 * sc), int(660 * sc), int(640 * sc), int(150 * sc)
     glow = Image.new("RGBA", mock.size, (0, 0, 0, 0)); gd = ImageDraw.Draw(glow)
-    gd.rounded_rectangle([bx, by + 10, bx + bw2, by + bh2 + 10], bh2 // 2, fill=(229, 72, 77, 150))
+    gd.rounded_rectangle([bx, by + 10, bx + bw2, by + bh2 + 10], bh2 // 2, fill=(104, 195, 252, 120))
     mock.alpha_composite(glow.filter(ImageFilter.GaussianBlur(18)))
     grad = Image.new("RGBA", (bw2, bh2)); gp = ImageDraw.Draw(grad)
     for yy in range(bh2):
         t = yy / bh2
-        c = tuple(int(a + (b - a) * min(1, t / 0.55)) for a, b in zip((242, 96, 95), (229, 72, 77))) if t < 0.55 else tuple(int(a + (b - a) * ((t - 0.55) / 0.45)) for a, b in zip((229, 72, 77), (194, 59, 64)))
+        c = tuple(int(a + (b - a) * min(1, t / 0.55)) for a, b in zip((143, 212, 255), (104, 195, 252))) if t < 0.55 else tuple(int(a + (b - a) * ((t - 0.55) / 0.45)) for a, b in zip((104, 195, 252), (51, 141, 205)))
         gp.line([0, yy, bw2, yy], fill=c + (255,))
     mk2 = Image.new("L", (bw2, bh2), 0); ImageDraw.Draw(mk2).rounded_rectangle([0, 0, bw2 - 1, bh2 - 1], bh2 // 2, fill=255)
     grad.putalpha(mk2); mock.alpha_composite(grad, (bx, by))
     md = ImageDraw.Draw(mock)
     md.rounded_rectangle([bx + 1, by + 1, bx + bw2 - 2, by + bh2 - 2], bh2 // 2, outline=(255, 255, 255, 60), width=2)
     bf = font("unbounded_extrabold.ttf", int(64 * sc * 1.0 * 1.0))
-    md.text((bx + bw2 // 2, by + bh2 // 2 + 2), "Грати", font=bf, fill=(255, 255, 255), anchor="mm")
+    md.text((bx + bw2 // 2, by + bh2 // 2 + 2), "Грати", font=bf, fill=(31, 21, 40), anchor="mm")
     sf = font("nunito_bold.ttf", int(30 * sc))
     md.text((bx + 10, by + bh2 + int(46 * sc)), "Неофіційна модифікована версія Zalith Launcher", font=sf, fill=(207, 209, 226))
     d.text((40, 440), "HOME BACKGROUND  nebokrai_bg.webp  2400x1080  (mock: logo + big button)", font=lab, fill=(155, 161, 189))
     sheet.paste(mock.convert("RGB"), (40, 475))
     # corner rounding for the mock
     y = 475 + bh + 36
-    d.text((40, y), "LOGO  nebokrai_logo.png  1200 px, transparent (cream wordmark for dark backgrounds)", font=lab, fill=(155, 161, 189))
+    d.text((40, y), "LOGO  nebokrai_logo.png  1200 px, transparent (light wordmark for dark backgrounds)", font=lab, fill=(155, 161, 189))
     d.rounded_rectangle([40, y + 40, 1100, y + 40 + 200], 20, fill=(24, 28, 48), outline=(48, 54, 86))
     lg2 = logo.resize((900, round(900 * logo.height / logo.width)), Image.LANCZOS)
     sheet.paste(lg2, (70, y + 40 + (200 - lg2.height) // 2), lg2)

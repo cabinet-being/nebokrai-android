@@ -125,11 +125,11 @@ private fun BannerButton(text: String, enabled: Boolean, onClick: () -> Unit) {
     Button(
         onClick = onClick,
         enabled = enabled,
-        shape = CircleShape,
+        shape = Nb.buttonShape,
         modifier = Modifier.padding(end = 8.dp),
         colors = ButtonDefaults.buttonColors(
-            containerColor = Nb.Red, contentColor = Color.White,
-            disabledContainerColor = Nb.RedDeep, disabledContentColor = Color.White.copy(alpha = 0.6f),
+            containerColor = Nb.Accent, contentColor = Nb.OnAccent,
+            disabledContainerColor = Nb.AccentDeep, disabledContentColor = Color.White.copy(alpha = 0.6f),
         ),
     ) { Text(text, style = MaterialTheme.typography.labelLarge) }
 }
@@ -145,7 +145,7 @@ fun UpdatePermissionDialog(onOpenSettings: () -> Unit, onCancel: () -> Unit) {
         title = { Text(stringResource(R.string.nb_update_perm_title)) },
         text = { Text(stringResource(R.string.nb_update_perm_text)) },
         confirmButton = {
-            TextButton(onClick = onOpenSettings) { Text(stringResource(R.string.nb_update_perm_open), color = Nb.Red) }
+            TextButton(onClick = onOpenSettings) { Text(stringResource(R.string.nb_update_perm_open), color = Nb.Sky) }
         },
         dismissButton = {
             TextButton(onClick = onCancel) { Text(stringResource(R.string.nb_cancel), color = Nb.Text2) }
