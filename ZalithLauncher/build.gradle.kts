@@ -20,6 +20,8 @@ plugins {
 
 val zalithPackageName = "com.movtery.zalithlauncher"
 val launcherAPPName = project.findProperty("launcher_app_name") as? String ?: error("The \"launcher_app_name\" property is not set in gradle.properties.")
+// NEBOKRAI: UTF-8 read as ISO-8859-1 always leaves characters in this range, never found in a real name
+require(launcherAPPName.none { it in '\u0080'..'\u00ff' }) { "launcher_app_name has a broken encoding: $launcherAPPName. Write it in gradle.properties with \\u codes." }
 val launcherName = project.findProperty("launcher_name") as? String ?: error("The \"launcher_name\" property is not set in gradle.properties.")
 val launcherShortName = project.findProperty("launcher_short_name") as? String ?: error("The \"launcher_short_name\" property is not set in gradle.properties.")
 val launcherUrl = project.findProperty("url_home") as? String ?: error("The \"url_home\" property is not set in gradle.properties.")
