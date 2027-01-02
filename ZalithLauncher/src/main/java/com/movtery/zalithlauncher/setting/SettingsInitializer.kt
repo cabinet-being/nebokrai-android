@@ -21,8 +21,10 @@ package com.movtery.zalithlauncher.setting
 import android.content.Context
 import com.movtery.zalithlauncher.utils.device.Architecture
 import com.movtery.zalithlauncher.utils.platform.bytesToMB
+import com.movtery.zalithlauncher.utils.platform.getMaxMemoryForSettings
 import com.movtery.zalithlauncher.utils.platform.getTotalMemory
 import com.movtery.zalithlauncher.utils.string.splitPreservingQuotes
+import org.nebokrai.launcher.game.GameMemory
 
 private const val LWJGL_LIB_NAME_ARG = "-Dorg.lwjgl.opengl.libname="
 
@@ -41,10 +43,14 @@ fun loadAllSettings(context: Context, reloadAll: Boolean = false) {
         return
     }
 
-    if (GameSettings.ramAllocation.getValue() == null) {
-        val ram = findBestRAMAllocation(context)
-        GameSettings.ramAllocation.save(ram)
-    }
+    // NEBOKRAI: the pack needs more heap than the saved default of older versions; raise it once, later it is the player's choice
+    val mmkv = launcherMMKV()
+    GameMemory.valueToSave(
+        saved = GameSettings.ramAllocation.getValue(),
+        recommended = findBestRAMAllocation(context),
+        alreadyRaised = mmkv.getBoolean(GameMemory.KEY_RAISED, false)
+    )?.let { GameSettings.ramAllocation.save(it) }
+    mmkv.putBoolean(GameMemory.KEY_RAISED, true).apply()
     val jvmArgs = GameSettings.jvmArgs.getValue()
     jvmArgs.splitPreservingQuotes().find { it.startsWith(LWJGL_LIB_NAME_ARG) }?.let { arg ->
         GameSettings.jvmArgs.save(jvmArgs.replace(arg, ""))
@@ -64,14 +70,9 @@ fun loadAllSettings(context: Context, reloadAll: Boolean = false) {
 fun findBestRAMAllocation(context: Context): Int {
     if (Architecture.is32BitsDevice) return 696
 
-    val deviceRam = getTotalMemory(context).bytesToMB()
-    return when {
-        deviceRam < 1024 -> 296
-        deviceRam < 1536 -> 448
-        deviceRam < 2048 -> 656
-        deviceRam < 3064 -> 936
-        deviceRam < 4096 -> 1144
-        deviceRam < 6144 -> 1536
-        else -> 2048 //Default RAM allocation for 64 bits
-    }
+    // NEBOKRAI: our scale, the pack runs out of memory with upstream's 1536 MB
+    return GameMemory.recommended(
+        deviceRam = getTotalMemory(context).bytesToMB().toInt(),
+        maxRam = getMaxMemoryForSettings(context)
+    )
 }
